@@ -1,8 +1,8 @@
 /-
-  BP7 — Linearity of the Schrödinger equation from P = 0 mechanics + the second law
+  BP7 — Linearity of the Schrödinger equation from reversible route-3 mechanics + the second law
   (DT-Bayesian-plus, stage S6b; via Caticha's Hamilton–Killing theorem)
 
-  SOURCE (primary): route 3 (P = 0 mechanics, Hamilton–Jacobi ensemble: ρ and S conjugate);
+  SOURCE (primary): route 3 (P = 0, P the pressure; Hamilton–Jacobi ensemble: ρ and S conjugate);
   identification (iii) (phase = S/ħ); bp6 [C1] + bp5 [F6] (the second law makes reversible maps
   isometries of the Fubini–Study metric).
   Companion Sage script: Layer3/Sage/bp7_hamilton_killing.sage ([S1]–[S5]).

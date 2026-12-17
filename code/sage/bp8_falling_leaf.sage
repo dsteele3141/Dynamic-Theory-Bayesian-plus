@@ -3,7 +3,8 @@
 #   a probability distribution; clockwork is the low-chaos limit
 #
 # Source (primary): Interp 25 (classical determinism as the high-probability limit), Interp 28 (the
-#   knower as a filter); routes chart (P = 0 conservative, P != 0 dissipative, entropy-producing);
+#   knower as a filter); routes chart (route 3, P = 0 with P the pressure); gamma = 0 conservative,
+#   gamma > 0 dissipative (the P -> gamma correction of 2026-12-17);
 #   Paper A row 3 (kT KL); bp3 (Kalman).
 # Context (standard): Andersen, Pesavento & Wang, JFM 541, 65 (2005) (quasi-steady ODE model of
 #   fluttering/tumbling plates, eqs 6.1-6.7, table 4); Field et al., Nature 388, 252 (1997) (chaotic
@@ -13,30 +14,37 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - P = 0 <=> conservative (Kirchhoff + lift do no work); P != 0 <=> dissipative drag
-#                    and torque (entropy written into the wake); thermal noise amplitude from the
-#                    fluctuation-dissipation theorem (Einstein relation D = 2 gamma kT / M^2).
+#   identification - gamma = 0 <=> conservative (Kirchhoff + lift do no work); gamma > 0 <=>
+#                    dissipative drag and torque (entropy written into the wake); thermal noise
+#                    amplitude from the fluctuation-dissipation theorem (D = 2 gamma kT / M^2).
 #   ansatz         - the APW quasi-steady force model (C_T = 1.0, C_R = 1.0, C_D(0) = 0.15,
 #                    C_D(pi/2) = 2.0, l_tau = 0; elliptical plate, thickness ratio 1/6), the APW
 #                    "apparently chaotic" experimental case (density ratio 2.7: aluminium in water);
 #                    the leaf is represented by a plate with the same dimensionless inertia.
-#   assumption     - kT / (W l) = 4e-17 for a 0.2 g, 5 cm leaf in air at 300 K (W = buoyancy-corrected
-#                    weight); drop height 100 widths (5 m); camera noise 0.02 widths.
+#   ansatz         - the thermal noise scale kT / (W l) = 4e-17 for a 0.2 g, 5 cm leaf in air at
+#                    300 K (W = buoyancy-corrected weight); F4's noise model: force noise set by the
+#                    local drag, with a small offset (1e-3) in the angular coefficient that is absent
+#                    from the angular drag (a chosen thermal-scale noise model, not a consequence of
+#                    F1 alone); drop height 100 widths (5 m); camera noise 0.02 widths (SM Table S2).
 #
 # Results:
-#   [F1] FDT / P dial: an Ornstein-Uhlenbeck velocity with damping gamma needs noise D = 2 gamma kT/M^2
-#        to reach equipartition <v^2> = kT/M; D = 0 iff gamma = 0. P = 0 motion may be noiseless; any
-#        P != 0 motion carries irreducible thermal noise.
+#   [F1] FDT / coupling gamma: an Ornstein-Uhlenbeck velocity with damping gamma needs noise
+#        D = 2 gamma kT/M^2 to reach equipartition <v^2> = kT/M; at fixed T > 0, D = 0 iff gamma = 0.
+#        Uncoupled motion may be noiseless; any gamma > 0 motion carries irreducible thermal noise.
+#        The noise intensity grows with the drag; the stationary variance stays kT/M.
 #   [F2] energy budget of the plate (symbolic): Kirchhoff + circulation (lift) terms do no work (the
-#        P = 0 skeleton conserves energy exactly); drag and dissipative torque remove energy at a rate
-#        >= 0 (P != 0).
+#        conservative skeleton conserves energy exactly); drag and dissipative torque remove energy
+#        at a rate >= 0 (gamma > 0).
 #   [F3] Lyapunov exponents: chaotic case lambda > 0.1 (two initial conditions); periodic fluttering
 #        (density 5) and tumbling (density 2) lambda ~ 0 (clockwork controls).
-#   [F4] FDT-noise ensembles (100 drops each): chaotic landing spread ~ 10 widths; periodic controls
+#   [F4] Thermal-scale noise ensembles (100 drops each; the chosen noise model above): chaotic
+#        landing standard deviation ~ 12 widths; periodic controls
 #        < 1e-5 widths; a 10^6-fold cut in kT shrinks the chaotic spread by < 2x but the periodic
 #        spreads by ~1000x: precision buys almost nothing in the chaotic regime (finite horizon).
-#   [F5] ensemble Kalman filter tracking the leaf (camera noise 0.02 widths): the landing forecast
-#        narrows as the leaf descends, but stays wide until the last few widths of the fall.
+#   [F5] ensemble Kalman filter (approximate) tracking the leaf: deterministic steps from a release
+#        known to 1e-3, noisy camera readings of position and angle (0.02), separately from F4's
+#        thermal kicks; the landing forecast narrows as the leaf descends, but stays wide until the
+#        last few widths of the fall. One descent: a consistency check, not a coverage test.
 
 from sage.all import *
 import numpy as np
@@ -54,7 +62,7 @@ print("bp8_falling_leaf.sage  (DT-Bayesian-plus, classical sector, Interp 25)")
 print("=" * 70)
 
 # ---------------------------------------------------------------------------
-print("\n[F1] Fluctuation-dissipation: the P dial forces noise")
+print("\n[F1] Fluctuation-dissipation: the coupling gamma forces noise")
 gam, M, kT, D, s2 = var("gam M kT D s2", domain="positive")
 # Ornstein-Uhlenbeck dv = -(gam/M) v dt + sqrt(D) dW:  d<v^2>/dt = -2 (gam/M) <v^2> + D
 s2_star = solve(-2 * (gam / M) * s2 + D == 0, s2)[0].rhs()
@@ -63,7 +71,7 @@ D_fdt = solve(s2_star == kT / M, D)[0].rhs()
 ok("equipartition <v^2> = kT/M forces D = 2 gam kT / M^2 (Einstein relation)",
    bool((D_fdt - 2 * gam * kT / M ** 2).simplify_full() == 0))
 gg = var("gg", domain="real")
-ok("D(gamma) = 0 iff gamma = 0: P = 0 motion may be noiseless, P != 0 motion cannot",
+ok("at fixed T > 0, D(gamma) = 0 iff gamma = 0: uncoupled motion may be noiseless, gamma > 0 motion cannot",
    solve(2 * gg * kT / M ** 2 == 0, gg) == [gg == 0])
 
 # ---------------------------------------------------------------------------
@@ -81,11 +89,11 @@ dy = u * sin(th) + v * cos(th)
 dE = (m + m11) * u * du + (m + m22) * v * dv + (I_ + Ia) * w * dw + W * dy
 ok("dE/dt = -(drag power) - (torque power) + l_tau Gamma_T |V| w exactly",
    bool((dE - (-fac * Vs ** 2 - CD90 / 64 * abs(w) * w ** 2 + lt * GT * Vs * w)).simplify_full() == 0))
-ok("P = 0 skeleton (Kirchhoff + lift, no drag, l_tau = 0) conserves energy: dE/dt = 0",
+ok("conservative skeleton (Kirchhoff + lift, no drag, l_tau = 0) conserves energy: dE/dt = 0",
    bool(dE.subs({CD0: 0, CD90: 0, lt: 0}).simplify_full() == 0))
 ok("dissipation >= 0: drag power = (CD0 u^2 + CD90 v^2)|V|/2, torque power = CD90 |w| w^2 / 64",
    bool(((fac * Vs ** 2) - (CD0 * u ** 2 + CD90 * v ** 2) * Vs / 2).simplify_full() == 0))
-print("  => the leaf's P != 0 part is its drag: every fall writes entropy into the wake, and by [F1]")
+print("  => the leaf's gamma > 0 part is its drag: every fall writes entropy into the wake, and by [F1]")
 print("     that coupling also kicks the leaf with thermal noise.")
 
 # ---------------------------------------------------------------------------
@@ -237,7 +245,7 @@ ok("the forecast narrows monotonically as the leaf descends (Bayesian updating o
 ok("80% of the way down it is still > 1 width wide (finite horizon)", rows[2][1] > 1)
 ok("2 widths above the ground it has collapsed to < 0.05 widths around the truth",
    rows[-1][1] < 0.05 and rows[-1][2] < 0.05)
-ok("calibrated: |mean - truth| < 3 sigma at every checkpoint", all(r[2] < 3 * r[1] for r in rows))
+ok("in this one descent |mean - truth| < 3 sigma at every checkpoint (not a coverage test)", all(r[2] < 3 * r[1] for r in rows))
 print("  => the landing point is a posterior that sharpens only as the event approaches: point")
 print("     prediction is a limit reached when the remaining time is short against 1/lambda.")
 

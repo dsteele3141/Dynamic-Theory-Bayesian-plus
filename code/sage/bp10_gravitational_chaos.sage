@@ -2,8 +2,8 @@
 # bp10_gravitational_chaos - DT-Bayesian-plus, classical sector (Interp 25): Newtonian gravity's
 #   clockwork is the integrable corner; chaotic orbits have a finite deterministic window
 #
-# Source (primary): Interp 25; bp9 (least action = most probable; t* = ln N / (2 lambda)); bp8 [F1]
-#   (FDT: P != 0 coupling carries noise); GR-SM / SR-EM (Newtonian gravity as the weak-field,
+# Source (primary): Interp 25; bp9 (the damped path is most probable, least action its weak-friction
+#   limit; t* = ln N / (2 lambda)); bp8 [F1] (FDT: a gamma > 0 coupling carries noise); GR-SM / SR-EM (Newtonian gravity as the weak-field,
 #   slow-motion limit of DT's u4 = 0 sector).
 # Context (standard): Kepler problem (integrable); Chenciner & Montgomery, Ann. Math. 152, 881 (2000)
 #   (figure-eight three-body orbit, linearly stable); Burrau 1913, Szebehely & Peters, AJ 72, 876
@@ -23,9 +23,10 @@
 #        period shear d omega/d a = -(3/2) omega / a: clockwork.
 #   [G2] figure-eight three-body (KAM-stable): power-law separation (slope ~1.1), amplification
 #        < 1e5 over ~280 periods: clockwork even with three bodies.
-#   [G3] Pythagorean three-body (masses 3, 4, 5 from rest): energy conserved to 1e-9, separation of a
-#        1e-10 offset grows ~e^24 by t = 64 (finite-time lambda > 0.2); the system ends as a bound
-#        (4, 5) binary and an escaping 3 (Szebehely-Peters).
+#   [G3] Pythagorean three-body (masses 3, 4, 5 from rest): final relative energy error of the
+#        reference run < 1e-9, separation of a 1e-10 offset grows ~e^24 by t = 64 (finite-time
+#        lambda > 0.2); at t = 70 bodies 4 and 5 form a bound pair and body 3 is more than 5 units
+#        from it (it escapes, Szebehely-Peters).
 #   [G4] Henon-Heiles (a star in a galactic potential), one energy, two orbits: chaotic lambda ~0.05,
 #        regular ~0; with noise eps, the chaotic horizon grows as ln(1/eps)/lambda while the regular
 #        spread stays linear in eps.
@@ -125,7 +126,7 @@ dEP = abs(energy(mP, tr[:, -1]) / energy(mP, sP) - 1)
 ftle = np.log(d[63] / 1e-10) / ts[63]
 print("  offset 1e-10 in x1: separation at t = 15, 36, 50, 64 = %.1e, %.1e, %.1e, %.1e; finite-time lambda %.2f"
       % (d[14], d[35], d[49], d[63], ftle))
-ok("energy conserved to 1e-9 through the close encounters (|dE/E| = %.1e)" % dEP, dEP < 1e-9)
+ok("final relative energy error of the reference run < 1e-9 (|dE/E| = %.1e)" % dEP, dEP < 1e-9)
 ok("a 1e-10 offset is amplified > 1e9 by t = 64 (finite-time lambda > 0.2): gravitational chaos",
    d[63] / 1e-10 > 1e9 and ftle > 0.2)
 r = tr[:6, -1].reshape(3, 2); v = tr[6:, -1].reshape(3, 2)
@@ -135,7 +136,7 @@ E45 = 0.5 * m4 * m5 / (m4 + m5) * rel_v ** 2 - m4 * m5 / rel_r
 cm45 = (m4 * r[1] + m5 * r[2]) / (m4 + m5)
 print("  t = 70: (4,5) separation %.2f, binding energy %.2f; body 3 at distance %.1f from the binary"
       % (rel_r, E45, np.linalg.norm(r[0] - cm45)))
-ok("final state: bound (4, 5) binary (E < 0) and body 3 escaping (> 5 from it): Szebehely-Peters",
+ok("t = 70: bound (4, 5) binary (E < 0) and body 3 more than 5 units from it (Szebehely-Peters: escape)",
    E45 < 0 and np.linalg.norm(r[0] - cm45) > 5)
 ''', globals())
 

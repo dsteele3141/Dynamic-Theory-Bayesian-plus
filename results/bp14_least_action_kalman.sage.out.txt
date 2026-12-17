@@ -10,7 +10,7 @@ bp14_least_action_kalman.sage  (DT-Bayesian-plus: classical Bayesian-plus)
   [PASS] the forward Kalman filter's last estimate = the smoother's last (filter = forward pass)
   [PASS] the smoother (whole path posterior) beats the filter on the past
 
-[K2] Least action is the zero-noise limit of the MAP path
+[K2] Zero assumed noise: the MAP path tends to the best damped-equation path for fixed data
   kT = 1e-01   max |MAP - Newtonian fit| = 1.318e-01   rms equation-of-motion residual = 6.708e-03
   kT = 1e-02   max |MAP - Newtonian fit| = 1.082e-01   rms equation-of-motion residual = 3.666e-03
   kT = 1e-03   max |MAP - Newtonian fit| = 6.640e-02   rms equation-of-motion residual = 2.248e-03
@@ -19,8 +19,8 @@ bp14_least_action_kalman.sage  (DT-Bayesian-plus: classical Bayesian-plus)
   kT = 1e-06   max |MAP - Newtonian fit| = 2.720e-04   rms equation-of-motion residual = 8.741e-06
   kT = 1e-07   max |MAP - Newtonian fit| = 2.847e-05   rms equation-of-motion residual = 8.772e-07
   (linear once the noise accumulated over the record, ~ kT x duration, falls below the measurement noise: kT < 1e-4 here)
-  [PASS] MAP path -> best exactly-Newtonian path as kT -> 0 (distance falls monotonically, x1e-3 or more over 6 decades)
-  [PASS] asymptotically linear in kT (log-slope 0.983 for kT <= 1e-5): least action = the noise -> 0 MAP path
+  [PASS] MAP path -> best path obeying the damped equation exactly, as the assumed kT -> 0 (distance falls monotonically, x1e-3 or more over 6 decades)
+  [PASS] asymptotically linear in kT (log-slope 0.983 for kT <= 1e-5): the data-fitted damped path is the assumed-noise -> 0 MAP path
 
 [K3] One update: Bayes = completing the square = Kalman
   [PASS] (x-m)^2/P + (y-x)^2/R = (x - x*)^2/P' + (y-m)^2/(P+R): posterior Gaussian, MAP = mean = x*
@@ -31,7 +31,7 @@ bp14_least_action_kalman.sage  (DT-Bayesian-plus: classical Bayesian-plus)
   a = (GM/n^2)^(1/3) = 0.99992  (true 1)
   sd: Monte Carlo [0.000176 0.00053  0.00169  0.002046]   Laplace sigma^2 (J^T J)^-1 [0.00018  0.000534 0.001732 0.002097]
   [PASS] the MAP Kepler orbit recovers the elements within 4 Laplace sd
-  [PASS] Laplace covariance matches 300 Monte-Carlo fits within 15 percent; bias < 3 se: the posterior is calibrated
+  [PASS] Laplace marginal sds match the scatter of 300 fits at a fixed true orbit within 15 percent; bias < 3 se
   sd(n) for N = 50, 200, 800, 3200: [3.381e-04 1.799e-04 9.140e-05 4.590e-05]
   [PASS] posterior width ~ 1/sqrt(N): the ratio of sd(n) per fourfold N converges to 2 ([1.88   1.9688 1.9921])
   sequential EKF, one pass from the guess: max 2.87 posterior sd from the batch MAP (linearisation bias of the early readings)
@@ -49,21 +49,23 @@ bp14_least_action_kalman.sage  (DT-Bayesian-plus: classical Bayesian-plus)
   imaginary-time path integral, eps = 0.025: E0 = 0.499987  E1 = 1.499961
   [PASS] Euclidean path integral exp(-S_E/hbar) (transfer matrix) gives E0 -> hbar w/2 and E1 -> 3 hbar w/2 (bp12's zero-point floor; error 1.3e-05 at eps = 0.025)
 
-Unity: least action is the dominant path of a path weight in all three sectors
-  classical noise   exp(-A_OM / kT)       Laplace, kT -> 0          [K2, bp9]
-  inference         posterior over paths  MAP = Kalman smoother     [K1, K3, K4]
+Unity: stationary action marks the dominant path of a path weight in three settings
+  classical noise   exp(-A_OM / kT)       Laplace, weak friction    [bp9]
+  inference         prior over paths      prior mode = damped path; posterior mode = smoother mean [K1-K4]
   quantum           exp(i S / hbar)       stationary phase, hbar->0 [K5]
   and t = -i tau maps the quantum weight onto a diffusion (Feynman-Kac, D = hbar/2m).
 
 Ontic vs epistemic (kept apart throughout)
   ONTIC (the world's chances): the FDT noise Q ~ 2 gamma kT dt and the path measure
     exp(-A_OM/kT) (K1, K2); the orbit itself, a high-probability Kepler path (bp10, bp11);
-    the quantum weight exp(iS/hbar) (K5). Least action = the world's most probable path (bp9).
+    the quantum weight exp(iS/hbar) (K5). The damped path is the world's most probable path,
+    with least action its weak-friction limit (bp9).
   EPISTEMIC (the knower's beliefs): the Kalman filter, the RTS smoother, the posterior
-    over orbital elements (K1, K3, K4). Least action = the knower's MAP estimate.
-  They coincide when the knower's prior over paths IS the ontic path measure: K1 uses
-    the same Q for world and filter, and K4's Monte-Carlo test (epistemic posterior
-    widths = ontic scatter of fits) is that match, checked. Reality is probabilistic;
-    we learn about it by Bayes.
+    over orbital elements (K1, K3, K4). The knower's prior mode follows the damped path;
+    the data move the posterior mode (K3).
+  World and knower agree when the knower's prior over paths IS the ontic path measure: K1
+    uses the same Q for world and filter, and K4's test (Laplace marginal widths = scatter
+    of fits at a fixed true orbit) checks that match. Reality is probabilistic; we learn
+    about it by Bayes.
 
 All checks passed.

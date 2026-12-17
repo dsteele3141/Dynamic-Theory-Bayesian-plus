@@ -35,7 +35,7 @@ bp19_em_classical_limit.sage  (DT-Bayesian-plus: classical electrodynamics as a 
   [PASS] with field noise the oscillator holds kT for both damping rates (to 4%): equilibrium is set by the bath
   [PASS] radiation damping without noise drains the oscillator (E < 1e-5): a bath at T > 0 forbids noiseless damping
 
-[M4] The most probable path of a radiating charge is the damped Lorentz motion (Langevin model, single drag)
+[M4] The most probable path in the imposed-drag Langevin model is the damped Lorentz motion (single drag)
   [PASS] the magnetic force does no work: v.(v x B) = 0
   [PASS] on the damped Lorentz path dE/dt = -m Gam |v|^2 exactly (the magnetic term drops out)
   conservative Lorentz path (well + uniform B) under radiation damping Gam = 0.1, 0.01: I = 0.21615, 0.021615 (m Gam Int v^2/4kT = 0.21615, 0.021615)
@@ -45,7 +45,7 @@ bp19_em_classical_limit.sage  (DT-Bayesian-plus: classical electrodynamics as a 
   electron tau = 6.266e-24 s; optical line w = 3.5e15 rad/s: damping 7.68e+07 /s, Q = 4.6e+07
   1 mW laser at 1 um: 5.0e+09 photons per microsecond, relative fluctuation 1.4e-05
   100 MHz mode at 300 K: 6.3e+04 thermal photons
-  => everyday fields and charges sit deep in the high-probability limit: Maxwell and Lorentz
-     are recovered as that limit, never needed as deterministic premises.
+  => everyday fields and charges sit deep in the high-probability limit: given Maxwell's
+     equations and the Lorentz force (SR-EM), their deterministic reading is that limit.
 
 All checks passed.

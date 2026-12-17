@@ -2,12 +2,12 @@
 bp7_hamilton_killing.sage  (DT-Bayesian-plus, stage S6b: linearity)
 ======================================================================
 
-[S1] Symplectic structure from P = 0 mechanics: (rho, phi = S/hbar) are conjugate
+[S1] Symplectic structure from isolated route-3 mechanics: (rho, phi = S/hbar) are conjugate
   [PASS] rho_i' = +dH/dphi_i (both sites)
   [PASS] phi_i' = -dH/drho_i (both sites)
   => Schrodinger = Hamilton's equations with conjugate pair (rho, phi); in Hamilton-Jacobi
      ensemble mechanics (rho, S) are conjugate, so phi = S/hbar (London, (iii)) carries the
-     P = 0 symplectic structure into the state space.
+     symplectic structure of isolated route-3 motion into the state space.
 
 [S2] Killing from the second law
   bp6 [C1] + bp5 [F6] (Lean reversible_isometry): kT KL never increases under physical maps, so
@@ -25,7 +25,7 @@ bp7_hamilton_killing.sage  (DT-Bayesian-plus, stage S6b: linearity)
   [PASS] N = 2, degree <= 4 (70 monomials): symplectic + Killing + phase invariance -> dim 5 = 1 + N^2 (constants + Hermitian quadratic forms)
   [PASS] N = 3, degree <= 4 (210 monomials): symplectic + Killing + phase invariance -> dim 10 = 1 + N^2 (constants + Hermitian quadratic forms)
   [PASS] N = 2 without phase invariance: dim 9 = 1 + 2N + N^2 (translations appear; excluded by |psi|^2 conservation)
-  [PASS] f = psi^dag K psi gives psi' = -2 i K psi: a LINEAR Schrodinger flow (hbar = 1/2 units)
+  [PASS] f = psi^dag K psi gives psi' = -2 i K psi: a LINEAR Schrodinger flow (hbar = 1/2 units here, vs hbar = 1 in S1; generator rescaled by 2)
 
 [S5] Nonlinear Schrodinger violates the second law (cf. Peres 1989)
   FS distance: start 0.756545; linear flow 0.756545; nonlinear flow 0.911237

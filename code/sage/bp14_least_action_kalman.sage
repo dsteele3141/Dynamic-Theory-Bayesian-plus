@@ -1,9 +1,11 @@
 #!/usr/bin/env sage
-# bp14_least_action_kalman - DT-Bayesian-plus: classical Bayesian-plus. Least action = MAP path
-#   = Kalman smoother, in the particle and gravity sectors, with Feynman's path integral as the
-#   quantum counterpart
+# bp14_least_action_kalman - DT-Bayesian-plus: classical Bayesian-plus. The prior mode over paths
+#   follows the damped equation (least action at weak friction); conditioning on data gives the
+#   MAP path = Kalman smoother mean, in the particle and gravity sectors, with Feynman's path
+#   integral as the quantum counterpart
 #
-# Source (primary): bp9 (least action = most probable; Onsager-Machlup cost; e^{-A/kT} iff FDT);
+# Source (primary): bp9 (damped path most probable, least action its weak-friction limit;
+#   Onsager-Machlup cost; e^{-A/kT} iff FDT);
 #   bp8 (FDT noise, EnKF); bp10 (Kepler as gravity's integrable corner); bp3 (Belavkin = Kalman);
 #   bp12 (zero-point floor hbar w/2); Interps 25, 26, 28; Paper B (FEP-Kalman homeostat).
 # Context (standard): Rauch-Tung-Striebel smoother (1965); Mortensen 1968 (maximum-likelihood
@@ -14,36 +16,46 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - process noise = DT's FDT noise at P != 0 (Q proportional to 2 gamma kT dt,
-#                    bp8/bp9); the path cost of the dynamics = the Onsager-Machlup action (bp9).
-#   assumption     - Gaussian measurement noise; known measurement model (H, R; angle readings).
+#   identification - process noise = DT's FDT noise at gamma > 0 (Q proportional to 2 gamma kT dt,
+#                    bp8/bp9; here gamma is a momentum damping rate); the path cost of the
+#                    dynamics = the Onsager-Machlup action (bp9).
+#   ansatz         - Gaussian likelihood with an FDT path prior and an initial-state prior (m0 = 0,
+#                    P0 = I; the simulated start is (1, 0)); known measurement model (H, R; angle
+#                    readings) (SM Table S2).
 #
 # Results:
 #   [K1] Particle (damped oscillator, FDT noise): the negative log posterior over paths is the
-#        discrete OM action plus the data misfit; its minimiser (MAP path) = the RTS (Kalman)
+#        discrete OM action plus the initial-state penalty plus the data misfit; its minimiser
+#        (MAP path) = the RTS (Kalman)
 #        smoother mean, and its inverse Hessian = the smoother covariance; the filter's last
 #        estimate = the smoother's last (forward pass).
-#   [K2] Least action is the zero-noise limit: as kT -> 0 the MAP path converges to the best
-#        exactly-Newtonian path (strong-constraint fit), linearly in kT.
+#   [K2] Zero assumed noise: for one data set made at kT = 0.02 (gamma = 0.2), as the assumed
+#        kT -> 0 the MAP path converges to the path obeying the damped equation exactly that best
+#        fits the data (strong-constraint fit), linearly in kT.
 #   [K3] One step: Gaussian prior x Gaussian likelihood = completing the square; MAP = posterior
-#        mean = m + K (y - m), K = P/(P + R), 1/P' = 1/P + 1/R (the Kalman update is Bayes).
+#        mean = m + K (y - m), K = P/(P + R), 1/P' = 1/P + 1/R (the Kalman update is Bayes); the
+#        prior mode moves by K (y - m), which vanishes only for zero innovation.
 #   [K4] Gravity (Gauss and Ceres): orbit determination from noisy heliocentric angles. The
-#        MAP (least-squares) Kepler orbit recovers the elements; its Laplace covariance
-#        sigma^2 (J^T J)^-1 matches Monte-Carlo scatter (Bayes is calibrated); posterior width
-#        ~ 1/sqrt(N); a sequential EKF ends at the batch estimate. A short arc (Ceres-like)
+#        least-squares Kepler orbit (a local MAP with a flat prior over the elements; Kepler
+#        dynamics constrains the family without choosing a prior orbit) recovers the elements;
+#        its Laplace marginal standard deviations sigma^2 (J^T J)^-1 match the scatter of 300
+#        fits at a fixed true orbit; sd(n) ~ 1/sqrt(N) in the number of readings; a sequential
+#        EKF, run a second time, comes within 0.126 posterior sd of the batch estimate. A short arc (Ceres-like)
 #        leaves the period broad (print).
 #   [K5] Feynman: free and harmonic propagators are prefactor x exp(i S_cl / hbar) with S_cl
 #        the action of the classical path, and solve Schrodinger's equation (stationary phase is
 #        exact for quadratic actions, as MAP = mean is for Gaussian posteriors); Wick rotation
 #        t = -i tau turns the free kernel into the heat kernel, D = hbar/2m (Nelson); the
 #        imaginary-time path integral (transfer matrix) gives E0 = hbar w/2 (bp12's floor).
-#   Unity (print): least action is the dominant path of a path weight in all three --
-#        exp(-A_OM/kT) (classical noise, Laplace), exp(iS/hbar) (quantum, stationary phase),
-#        posterior over paths (inference, MAP).
+#   Unity (print): stationary action marks the dominant path of a path weight in three settings
+#        -- exp(-A_OM/kT) at weak friction (classical noise, Laplace), exp(iS/hbar) (quantum,
+#        stationary phase), and the observer's prior when it is the world's path measure.
+#        Conditioning on data changes the objective: the posterior mode is the smoother mean.
 #   Ontic vs epistemic (print): the noise, path measure and orbit are the world's (ontic); the
-#        filter, smoother and element posterior are the knower's (epistemic). Least action is
-#        both the world's most probable path and the knower's MAP estimate; they coincide when
-#        the knower's prior is the ontic path measure (K1 same Q; K4 calibration).
+#        filter, smoother and element posterior are the knower's (epistemic). For fixed initial
+#        data the world's most probable path and the knower's prior mode follow the damped
+#        equation when the prior is the ontic path measure (K1 uses the same Q); the posterior
+#        mode then moves with the data (K3).
 
 from sage.all import *
 import numpy as np
@@ -171,7 +183,7 @@ ok("the forward Kalman filter's last estimate = the smoother's last (filter = fo
 ok("the smoother (whole path posterior) beats the filter on the past", K1_rmse_s < K1_rmse_f)
 
 # ---------------------------------------------------------------------------
-print("\n[K2] Least action is the zero-noise limit of the MAP path")
+print("\n[K2] Zero assumed noise: the MAP path tends to the best damped-equation path for fixed data")
 exec(r'''
 A1, Q1 = discretise(w0, gam, 0.02, dt)
 xs2, ys2 = simulate(A1, Q1, H, R, np.array([1.0, 0.0]), n1)
@@ -193,11 +205,11 @@ for (kT, d_, r_) in K2:
           % (kT, d_, r_))
 print("  (linear once the noise accumulated over the record, ~ kT x duration, falls below the "
       "measurement noise: kT < 1e-4 here)")
-ok("MAP path -> best exactly-Newtonian path as kT -> 0 (distance falls monotonically, "
+ok("MAP path -> best path obeying the damped equation exactly, as the assumed kT -> 0 (distance falls monotonically, "
    "x1e-3 or more over 6 decades)",
    all(K2[i + 1][1] < K2[i][1] for i in range(len(K2) - 1)) and K2[-1][1] < 1e-3 * K2[0][1])
-ok("asymptotically linear in kT (log-slope %.3f for kT <= 1e-5): least action = the noise -> 0 "
-   "MAP path" % K2_slope, abs(K2_slope - 1) < 0.1)
+ok("asymptotically linear in kT (log-slope %.3f for kT <= 1e-5): the data-fitted damped path is the "
+   "assumed-noise -> 0 MAP path" % K2_slope, abs(K2_slope - 1) < 0.1)
 
 # ---------------------------------------------------------------------------
 print("\n[K3] One update: Bayes = completing the square = Kalman")
@@ -290,8 +302,8 @@ print("  a = (GM/n^2)^(1/3) = %.5f  (true 1)" % float((1 / est[0] ** 2) ** (1 / 
 print("  sd: Monte Carlo %s   Laplace sigma^2 (J^T J)^-1 %s" % (np.round(emp_sd, 6), np.round(lap_sd, 6)))
 ok("the MAP Kepler orbit recovers the elements within 4 Laplace sd",
    np.all(np.abs(est - true) < 4 * np.sqrt(np.diag(C200))))
-ok("Laplace covariance matches 300 Monte-Carlo fits within 15 percent; bias < 3 se: the "
-   "posterior is calibrated", np.all(np.abs(emp_sd / lap_sd - 1) < 0.15) and np.all(bias_z < 3))
+ok("Laplace marginal sds match the scatter of 300 fits at a fixed true orbit within 15 percent; "
+   "bias < 3 se", np.all(np.abs(emp_sd / lap_sd - 1) < 0.15) and np.all(bias_z < 3))
 print("  sd(n) for N = 50, 200, 800, 3200: %s" % np.round(sdn, 7))
 rat = [sdn[i] / sdn[i + 1] for i in range(3)]
 ok("posterior width ~ 1/sqrt(N): the ratio of sd(n) per fourfold N converges to 2 (%s)"
@@ -355,21 +367,23 @@ ok("Euclidean path integral exp(-S_E/hbar) (transfer matrix) gives E0 -> hbar w/
    abs(K5[-1][1] - 0.5) < 2e-4 and abs(K5[-1][2] - 1.5) < 1e-3
    and abs(K5[-1][1] - 0.5) < abs(K5[0][1] - 0.5))
 
-print("\nUnity: least action is the dominant path of a path weight in all three sectors")
-print("  classical noise   exp(-A_OM / kT)       Laplace, kT -> 0          [K2, bp9]")
-print("  inference         posterior over paths  MAP = Kalman smoother     [K1, K3, K4]")
+print("\nUnity: stationary action marks the dominant path of a path weight in three settings")
+print("  classical noise   exp(-A_OM / kT)       Laplace, weak friction    [bp9]")
+print("  inference         prior over paths      prior mode = damped path; posterior mode = smoother mean [K1-K4]")
 print("  quantum           exp(i S / hbar)       stationary phase, hbar->0 [K5]")
 print("  and t = -i tau maps the quantum weight onto a diffusion (Feynman-Kac, D = hbar/2m).")
 
 print("\nOntic vs epistemic (kept apart throughout)")
 print("  ONTIC (the world's chances): the FDT noise Q ~ 2 gamma kT dt and the path measure")
 print("    exp(-A_OM/kT) (K1, K2); the orbit itself, a high-probability Kepler path (bp10, bp11);")
-print("    the quantum weight exp(iS/hbar) (K5). Least action = the world's most probable path (bp9).")
+print("    the quantum weight exp(iS/hbar) (K5). The damped path is the world's most probable path,")
+print("    with least action its weak-friction limit (bp9).")
 print("  EPISTEMIC (the knower's beliefs): the Kalman filter, the RTS smoother, the posterior")
-print("    over orbital elements (K1, K3, K4). Least action = the knower's MAP estimate.")
-print("  They coincide when the knower's prior over paths IS the ontic path measure: K1 uses")
-print("    the same Q for world and filter, and K4's Monte-Carlo test (epistemic posterior")
-print("    widths = ontic scatter of fits) is that match, checked. Reality is probabilistic;")
-print("    we learn about it by Bayes.")
+print("    over orbital elements (K1, K3, K4). The knower's prior mode follows the damped path;")
+print("    the data move the posterior mode (K3).")
+print("  World and knower agree when the knower's prior over paths IS the ontic path measure: K1")
+print("    uses the same Q for world and filter, and K4's test (Laplace marginal widths = scatter")
+print("    of fits at a fixed true orbit) checks that match. Reality is probabilistic; we learn")
+print("    about it by Bayes.")
 
 print("\nAll checks passed.")

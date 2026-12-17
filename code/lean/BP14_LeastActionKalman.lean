@@ -1,7 +1,8 @@
 /-
-  BP14 — Classical Bayesian-plus: least action = MAP path = Kalman smoother (DT-Bayesian-plus)
+  BP14 — Classical Bayesian-plus: prior mode = damped path (least action at weak friction); MAP path =
+  Kalman smoother mean (DT-Bayesian-plus)
 
-  SOURCE (primary): bp9 (least action = most probable), bp8 (FDT noise), bp10 (Kepler),
+  SOURCE (primary): bp9 (damped path most probable, least action its weak-friction limit), bp8 (FDT noise), bp10 (Kepler),
   bp3 (Belavkin = Kalman), bp12 (zero-point floor); Interps 25, 26, 28.
   Companion Sage script: Layer3/Sage/bp14_least_action_kalman.sage ([K1]–[K5]).
   Context: Rauch–Tung–Striebel 1965; Mortensen 1968; Gauss 1809; Feynman 1948; Kac 1949;

@@ -12,26 +12,31 @@
 #
 # Inputs:
 #   context        - the above.
+#   imported       - GR-SM's field equations and their Newtonian (weak-field) limit (derived there).
 #   identification - the semiclassical/mean-field reading: field equations sourced by <T>, noise
-#                    kernel = fluctuations of T (Einstein-Langevin); N = number of independent
-#                    source quanta (photons, particles, Hawking quanta).
-#   assumption     - Newtonian (weak-field) limit for [E2]; uniform random positions in a ball;
-#                    blackbody massless bosons (no greybody factors) for the count in [E4].
+#                    kernel = fluctuations of T (Einstein-Langevin). The counts are kept apart:
+#                    N_gamma (cavity photons, E1), N_m (source masses, E2), N_H (total Hawking quanta,
+#                    E4), and stochastic gravity's matter-field count; none is the entropy produced.
+#   ansatz         - independent equal point masses placed uniformly in a ball at fixed total mass
+#                    for [E2]; blackbody massless bosons (no greybody factors) for the count in [E4]
+#                    (SM Table S2).
 #
 # Results:
 #   [E1] Planck mode: Var(n) = nbar + nbar^2 (particle + wave terms, Einstein 1909); blackbody
-#        energy fluctuation <dE^2> = kT^2 dE/dT = 4 a k V T^5; (dE/E)^2 N_photons = 120 zeta(3)/pi^4,
-#        independent of T and V: the source of the field equations fluctuates as 1/sqrt(N).
-#   [E2] granular source: the Newtonian potential at the centre of N masses scattered uniformly in a
-#        ball has mean (3/2) G M/R (Poisson's equation for the mean density) and relative scatter
-#        exactly 1/sqrt(3N) (exact integrals; Monte Carlo N = 100, 1000, 10000 within 10%).
+#        energy fluctuation <dE^2> = kT^2 dE/dT = 4 a k V T^5 (the thermal ensemble, summing the
+#        one-mode identity); (dE/E)^2 N_gamma = 120 zeta(3)/pi^4, independent of T and V: a
+#        radiation source fluctuates as 1/sqrt(N_gamma).
+#   [E2] granular source: the magnitude of the Newtonian potential at the centre of N_m independent
+#        equal masses placed uniformly in a ball (fixed total M) has mean (3/2) G M/R (Poisson's
+#        equation for the mean density) and relative scatter exactly 1/sqrt(3 N_m) (exact
+#        integrals; Monte Carlo N_m = 100, 1000, 10000 within 10%).
 #   [E3] GR's own chaos: the BKL era map u -> frac(1/u) (Gauss map) has invariant density
 #        1/((1+x) ln 2) and Lyapunov exponent pi^2/(6 ln 2) = 2.373 per era (exact integral; orbit
 #        average): near a cosmological singularity the mean-field equations amplify fluctuations.
 #   [E4] black-hole evaporation: Int c^2 dM / (k T_H) = S_BH / k exactly (first law); with the
 #        blackbody mean energy per quantum, pi^4/(30 zeta(3)) kT_H, the number of Hawking quanta is
-#        (30 zeta(3)/pi^4) S_BH/k = 0.370 S_BH/k (exact; before greybody factors), so N is
-#        proportional to S and evaporation is deterministic only up to ~1/sqrt(S_BH).
+#        (30 zeta(3)/pi^4) S_BH/k = 0.370 S_BH/k (exact; before greybody factors): the total count
+#        N_H is proportional to S. The 1/sqrt(S) scale printed after it is illustrative only.
 
 from sage.all import *
 import numpy as np
@@ -144,8 +149,8 @@ exec(r'''
 G0, hb0, c0, kB0, Msun = 6.674e-11, 1.0546e-34, 2.998e8, 1.380649e-23, 1.989e30
 for name, Mx in (("1 solar mass", Msun), ("1e12 kg primordial", 1e12)):
     S = 4 * np.pi * G0 * Mx ** 2 / (hb0 * c0)
-    print("  %s: S_BH/k = %.1e, relative noise of evaporation ~ 1/sqrt(S) = %.1e" % (name, S, S ** -0.5))
+    print("  %s: S_BH/k = %.1e; illustrative counting scale 1/sqrt(S) = %.1e (print)" % (name, S, S ** -0.5))
 ''', globals())
-print("  => in the gravity sector N scales with the entropy: the field equations are the 1/sqrt(S) -> 0 limit.")
+print("  => a black hole's total Hawking count N_H is proportional to its entropy; the field equations\n     themselves are GR-SM's, read here as a mean-field law (E1-E2).")
 
 print("\nAll checks passed.")

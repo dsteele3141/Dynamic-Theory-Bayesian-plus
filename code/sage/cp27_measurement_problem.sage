@@ -2,31 +2,36 @@
 # cp27_measurement_problem - Classic problem 27: the measurement problem, end to end in one model
 #
 # Source (primary): DT-Bayesian-plus bp1, bp2, bp5, bp6, bp7, bp12, bp13, bp15, bp16
-#   (42_DT-Bayesian-plus; Interps 4, 26); routes chart (P = 0 reversible, P != 0 entropy-
-#   producing); Paper A row 3 (kT KL).
+#   (42_DT-Bayesian-plus; Interps 4, 26); routes chart (route 3, P = 0 with P the pressure);
+#   gamma = 0 reversible, gamma > 0 dissipative; Paper A row 3 (kT KL).
 # Context (standard): the measurement problem in parts (preferred basis, definite records and no
 #   interference, outcomes; Schlosshauer, RMP 76, 1267 (2004); Maudlin 1995); von Neumann
 #   premeasurement; Zurek (einselection, quantum Darwinism); Luders 1951.
 #
 # Inputs:
 #   context        - the above; bp modules as cited.
-#   identification - P = 0 <=> unitary coupling; P != 0 <=> entropy written into an environment
-#                    (the record); route-3 couplings are functions of position (bp15, bp16).
+#   identification - premeasurement is reversible (gamma = 0); the environment coupling (gamma > 0,
+#                    a unitary on the composite) writes the record; the route-3 couplings modelled
+#                    are functions of position (bp15, bp16).
+#   assumption     - P2 (operational): the position readout is CHOSEN here; its stability and
+#                    redundant encoding are tested. One realised readout is an input (SM Table S2),
+#                    not an output of decoherence.
 #   ansatz         - one qubit; a pointer on a position grid (Gaussian packets); M environment
 #                    qubits, each rotated by a smooth function of the pointer position,
 #                    theta(x) = (pi/4) tanh(x/w) (scattering; any generic f(x), bp15).
 #
 # Results (one chain: system -> pointer -> environment -> knower):
-#   [M1] Premeasurement is P = 0: the pointer packet moves by +-d with sigma_z, and is undone
+#   [M1] Premeasurement is reversible (gamma = 0): the pointer packet moves by +-d with sigma_z, and is undone
 #        exactly (fidelity 1). No record, no entropy.
 #   [M2] Basis: a single position packet stays pure under the position-dependent environment; a
 #        superposition of packets decoheres to H(p) (bp15).
-#   [M3] Record at P != 0: system + pointer entropy 0 -> H(p), the environment holds H(p);
+#   [M3] Record from the gamma > 0 coupling: system + pointer entropy 0 -> H(p), the environment holds H(p);
 #        reversing the premeasurement afterwards gives fidelity p0^2 + p1^2 < 1.
 #   [M4] Objectivity: every environment qubit alone holds the record (I(S:E_j) = H(p));
 #        observers reading different qubits disagree with probability 0.
 #   [M5] Update: Bayes on the position reading x > 0 gives Born weight |a|^2 and the Luders state;
-#        entropy written = average KL of the update (price kT H(p)).
+#        entropy written = average KL(delta_k || p) of the update (resetting the record costs
+#        >= kT H(p)).
 #   [M6] Status ledger (print).
 
 from sage.all import *
@@ -77,7 +82,7 @@ def reduced_qp(psi):
     T = psi.reshape(2 * len(xg), -1)
     return T @ T.conj().T
 
-# input and premeasurement (P = 0)
+# input and premeasurement (reversible, gamma = 0)
 qp_in = np.stack([a * packet(0.0), b * packet(0.0)])
 qp_pm = np.stack([a * packet(+d), b * packet(-d)])
 def undo(qp_like):                                  # inverse shift, acting on the pointer axis
@@ -129,7 +134,7 @@ post_dn = P_dn / P_read
 avgKL = float(np.sum(p * np.log(1 / p)))
 ''', globals())
 
-print("\n[M1] Premeasurement is P = 0")
+print("\n[M1] Premeasurement is reversible (gamma = 0)")
 ok("the pointer shift +-d is undone exactly before any record (fidelity %.12f)" % F_before,
    abs(F_before - 1) < 1e-12)
 
@@ -137,10 +142,10 @@ print("\n[M2] Basis: the environment couples to the pointer's position")
 ok("a single position packet stays pure (entropy %.1e); the superposition of packets decoheres "
    "to H(p) = %.4f (%.4f)" % (S_single, Hp, S_SP), S_single < 1e-10 and abs(S_SP - Hp) < 1e-9)
 
-print("\n[M3] The record is written at P != 0")
+print("\n[M3] The record is written by the gamma > 0 coupling")
 print("  S(system + pointer) = %.6f, S(environment) = %.6f, H(p) = %.6f" % (S_SP, S_E, Hp))
-ok("the environment holds the same H(p): the whole stays pure (P = 0 overall), the record is "
-   "the P != 0 entropy of the parts", abs(S_E - Hp) < 1e-9)
+ok("the environment holds the same H(p): the whole stays pure (unitary overall), the record is "
+   "the correlation between the parts", abs(S_E - Hp) < 1e-9)
 ok("reversing the premeasurement after the record gives fidelity %.6f = p0^2 + p1^2 = %.6f < 1"
    % (F_after, float(np.sum(p ** 2))), abs(F_after - np.sum(p ** 2)) < 1e-9 and F_after < 0.99)
 
@@ -154,17 +159,21 @@ ok("two observers reading different qubits disagree with probability %.1e: the r
 print("\n[M5] The knower's update is Bayes on the position reading")
 ok("P(x > 0) = |a|^2 = %.6f (Born) and the posterior is |0><0| (Luders; weight on |1> %.1e)"
    % (P_read, post_dn), abs(P_read - abs(a) ** 2) < 1e-9 and post_dn < 1e-9)
-ok("entropy written H(p) = average KL of the update (%.6f): the update is priced at kT H(p)"
+ok("entropy written H(p) = average KL(delta_k || p) of the update (%.6f); resetting it costs >= kT H(p)"
    % avgKL, abs(avgKL - Hp) < 1e-12)
 
 print("\n[M6] Status of the measurement problem in DT (print)")
-print("  preferred basis    DERIVED       position, einselected by route-3 and EM couplings (bp15, bp16)")
-print("  definite records   EXPLAINED     decoherence writes H(p) at P != 0, irreversibly (bp13; M3)")
+print("  preferred basis    CHOSEN, TESTED position readout (P2, operational); stable and redundantly")
+print("                                   encoded under route-3 and EM couplings (bp15, bp16; M2, M4)")
+print("  definite records   EXPLAINED     decoherence (gamma > 0) writes H(p) irreversibly for this boundary,")
+print("                                   given one realised readout (bp13; M3)")
 print("  objectivity        EXPLAINED     redundant records; observers agree (bp13 E7; M4)")
-print("  update rule        BAYES         Luders = conditioning on the record, priced kT KL (bp2; M5)")
-print("  dynamics           LINEAR        Schrodinger on P = 0, from the second law (bp7)")
-print("  Born weights       DERIVED       Fisher -> Fubini-Study, given P1-P3 (bp5, bp5b, bp6)")
-print("  which outcome      ONTIC CHANCE  not derived; CHSH (bp12) excludes local deterministic")
+print("  update rule        BAYES         Luders = conditioning on the record (bp2; M5)")
+print("  dynamics           LINEAR        Schrodinger for isolated route-3 motion, from the second law, given")
+print("                                   (iii), the metric and contraction (bp7)")
+print("  Born weights       DERIVED       Fisher -> Fubini-Study, given P1a, P1b, P2, P3 and contraction")
+print("                                   (bp5, bp5b, bp6)")
+print("  which outcome      ONTIC CHANCE  not derived; CHSH (bp12, setting independence) excludes local deterministic")
 print("                                   variables beneath it")
 print("  ontic: the record and its chances; epistemic: the knower's reading and update.")
 

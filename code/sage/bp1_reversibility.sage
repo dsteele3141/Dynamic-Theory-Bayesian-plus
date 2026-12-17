@@ -1,8 +1,9 @@
 #!/usr/bin/env sage
-# bp1_reversibility - DT-Bayesian-plus stage S1: why the P = 0 sector is quantum, not classical
+# bp1_reversibility - DT-Bayesian-plus stage S1: why reversible route-3 motion (gamma = 0) is quantum,
+#   not classical
 #
-# Source (primary): the routes chart (route 3, P = 0: mechanics without thermodynamics, no entropy
-#   production); gateway 5 quantum condition (gateway_london_quantisation.sage [C1]: discrete
+# Source (primary): the routes chart (route 3, P = 0 with P the pressure in P dV: mechanics and EM,
+#   reversible when not coupled to a thermal medium, gamma = 0); gateway 5 quantum condition (gateway_london_quantisation.sage [C1]: discrete
 #   levels, forward holonomy); the finalised theory's identification (iii), the imaginary Weyl
 #   gauge coupling phi_i = i alpha_i; interpretations register Interps 2, 4, 24, 26;
 #   bp3_belavkin_kalman [K4] (Hamiltonian predict step has tr A = 0).
@@ -14,10 +15,12 @@
 #
 # Inputs:
 #   context        - the above; finite-dimensional state spaces.
-#   identification - (iii) imaginary gauge coupling (complex phase); P = 0 <=> no entropy
-#                    production (routes chart); discrete outcomes from the quantum condition.
+#   identification - (iii) imaginary gauge coupling (complex phase); route 3 (routes chart);
+#                    discrete outcomes from the quantum condition.
 #   ansatz         - none.
-#   assumption     - the P = 0 sector has nontrivial continuous dynamics (pure states move).
+#   assumption     - uncoupled route-3 motion (gamma = 0) is reversible and has nontrivial continuous
+#                    dynamics (pure states move); the finite readout probabilities form the complete
+#                    classical state; independent phases per outcome (SM Table S2).
 #
 # Results:
 #   [R1] Classical reversibility = permutation: a stochastic map with a stochastic inverse permutes
@@ -32,14 +35,16 @@
 #        so finiteness (the quantum condition) is what makes the argument bite.
 #   [R4] The qubit moves: exp(-i sigma_x t/2) carries |0> to |1> continuously, stays pure
 #        (Tr rho^2 = 1, entropy 0) and preserves every state's spectrum (reversible).
-#   [R5] P != 0 turns the same motion classical: dephasing the rotating state gives entropy
+#   [R5] gamma > 0 (dephasing) turns the same motion classical: dephasing the rotating state gives entropy
 #        h(cos^2(t/2)) > 0, peaking at ln 2 at t = pi/2 -- the record that motion writes.
-#   [R6] Field: local tomography K(NM) = K(N) K(M) holds for complex Hermitian state spaces and
-#        fails for real (too few global parameters) and quaternionic (too many); Bloch balls of
-#        dimension 2, 3, 5.
-#   [R7] DT's identification (iii) supplies the complex phase: the Weyl factor exp(oint phi) with
-#        phi = i alpha has modulus 1 (compact U(1), norm-preserving, reversible); a real coupling
-#        rescales the norm by exp(oint alpha) (non-compact, total probability not conserved).
+#   [R6] Field: comparing parameter counts of the real, complex and quaternionic matrix families,
+#        local tomography K(NM) = K(N) K(M) holds for complex Hermitian state spaces and fails for
+#        real (too few global parameters) and quaternionic (too many); Bloch balls of dimension
+#        2, 3, 5.
+#   [R7] DT's identification (iii) supplies the complex phase: the imaginary Weyl connection
+#        i alpha gives the factor exp(i oint alpha), of modulus 1 for every real loop integral
+#        (compact U(1), norm-preserving, reversible) and closing at integer winding; a real
+#        coupling rescales the norm by exp(oint alpha) (non-compact, probability not conserved).
 
 from sage.all import *
 import itertools
@@ -137,7 +142,7 @@ ok("a mixed state's spectrum (hence von Neumann entropy) is invariant: reversibl
    zero(rho_mix_t.charpoly(lam) - rho_mix.charpoly(lam)))
 
 # ---------------------------------------------------------------------------
-print("\n[R5] P != 0: dephasing turns the same motion into an entropy-producing classical one")
+print("\n[R5] gamma > 0: dephasing turns the same motion into an entropy-producing classical one")
 deph = matrix(SR, [[rho[0, 0], 0], [0, rho[1, 1]]])
 p0t = deph[0, 0].simplify_full()
 ok("dephased state = diag(cos^2(t/2), sin^2(t/2))", zero(p0t - cos(t / 2) ** 2))
@@ -145,7 +150,7 @@ ok("its entropy at t = pi/2 is ln 2 (maximum): the classical shadow passes the u
    zero(H2(p0t.subs({t: pi / 2})) - log(2)))
 ok("entropy > 0 strictly inside (0, pi) (sampled t = pi/6, pi/3, 2pi/3, 5pi/6)",
    all(H2(p0t.subs({t: s})).n() > 0.1 for s in (pi / 6, pi / 3, 2 * pi / 3, 5 * pi / 6)))
-print("  => the same continuous motion is entropy-free at P = 0 and writes entropy at P != 0.")
+print("  => the same continuous motion is entropy-free at gamma = 0 and writes entropy at gamma > 0.")
 
 # ---------------------------------------------------------------------------
 print("\n[R6] Local tomography selects the complex numbers")
@@ -169,11 +174,11 @@ ok("bit state spaces are balls of dimension K(2) - 1 = 2 (real), 3 (complex), 5 
 # ---------------------------------------------------------------------------
 print("\n[R7] DT identification (iii): the imaginary gauge coupling gives a compact phase")
 al = var("al", domain="real")
-ok("phi = i alpha: |exp(i oint alpha)| = 1 for every real loop integral (U(1), norm-preserving)",
+ok("connection i alpha: |exp(i oint alpha)| = 1 for every real loop integral (U(1), norm-preserving)",
    zero(abs(exp(I * al)) - 1))
-ok("phi = alpha (real): |exp(oint alpha)| = exp(oint alpha) != 1 for oint alpha != 0 (R+, norm not conserved)",
+ok("real connection alpha: |exp(oint alpha)| = exp(oint alpha) != 1 for oint alpha != 0 (R+, norm not conserved)",
    zero(abs(exp(al)) - exp(al)) and bool(exp(QQ(1)).n() != 1))
-ok("single-valuedness on a loop (oint = 2 pi N) is possible only for the compact phase",
+ok("closure at integer winding (oint = 2 pi N) holds only for the compact phase",
    zero(exp(2 * pi * I * 3) - 1) and bool(exp(2 * pi * 3).n() != 1))
 print("  => (iii) makes the reversible gauge group U(1): with complex amplitudes, [R6] then makes")
 print("     composites locally tomographic automatically, instead of adopting local tomography.")

@@ -2,7 +2,7 @@
   BP5b — Fubini–Study for N outcomes (DT-Bayesian-plus, stage S5b)
 
   SOURCE (primary): bp5 (stability metric / k = Fisher; Bloch sphere and Born rule for a bit);
-  identification (iii) (one compact U(1) phase per outcome).
+  identification (iii) (a compact U(1) phase per outcome; their independence is an assumption).
   Companion Sage script: Layer3/Sage/bp5b_fubini_study_n.sage ([N1]–[N6]).
   Context: Fubini–Study metric; Givens rotations generate U(N); Schur (invariant forms).
 

@@ -1,7 +1,7 @@
 /-
   BP13 — An explicit decoherence model with environment entropy production (DT-Bayesian-plus)
 
-  SOURCE (primary): routes chart (P = 0 reversible, P ≠ 0 entropy-producing; Interps 2, 4, 26);
+  SOURCE (primary): routes chart (route 3, P = 0 with P the pressure); γ = 0 reversible, γ > 0 dissipative (Interps 2, 4, 26);
   bp2 (the record), bp8 (FDT noise), bp9 (deterministic window), bp12 (zero-point floor).
   Companion Sage script: Layer3/Sage/bp13_decoherence_model.sage ([E1]–[E7]).
   Context: pure-dephasing spin and boson baths (Zurek; Breuer–Petruccione); Esposito,
@@ -44,7 +44,7 @@ theorem perfect_copy : Real.cos (2 * (Real.pi / 4)) = 0 := by
 
 /-! ## [E3] Entropy production = record + departure from equilibrium -/
 
-/-- Esposito–Lindenberg–Van den Broeck: with the total entropy constant (unitary, P = 0),
+/-- Esposito–Lindenberg–Van den Broeck: with the total entropy constant (unitary on system + environment),
     `SSE = SS0 + SE0`, and a Gibbs initial environment, `SE0 = β E0 + lnZ`, the entropy
     production `ΔS_S + β ΔE_E` equals the mutual information plus the relative entropy
     `D = −SEt + β Et + lnZ`. -/

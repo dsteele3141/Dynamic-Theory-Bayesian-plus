@@ -5,7 +5,7 @@
 #   special initial state.
 #
 # Source (primary): Interp 27 (micro from macro); bp9 (deterministic window), bp12 (finite
-#   information; chaos uses one bit per Lyapunov time), bp8/bp13 (ontic FDT noise); CP3 (arrow of
+#   information; chaos uses one nat per Lyapunov time), bp8/bp13 (ontic FDT noise); CP3 (arrow of
 #   time: the sign of dS is the only time-odd input; the low-entropy start is not supplied).
 # Context (standard): Kemeny-Snell lumpability (1960); Ehrenfest urn (1907); Kac ring (1956/1959);
 #   Loschmidt reversibility objection; causal emergence and informational closure (Hoel, Albantakis
@@ -16,8 +16,9 @@
 #   identification - "level L is foundational for a process" := L's variables are predictively
 #                    closed (micro detail adds no information about L's future beyond L's present);
 #                    the noise that erases micro detail is DT's ontic noise (bp8, bp12, bp13).
-#   assumption     - the micro models (Ehrenfest urn, Kac ring with resampled markers) stand in for
-#                    generic many-body dynamics.
+#   ansatz         - the micro models (Ehrenfest urn; Kac ring with resampled markers, its refresh
+#                    rule and initial ensemble) (SM Table S2). Their extension to generic many-body
+#                    dynamics is not checked here.
 #
 # Results:
 #   [F1] Exact closure (Ehrenfest urn, N = 10, 1024 micro states, exact over QQ): the count n is
@@ -27,18 +28,24 @@
 #   [F2] Closure is a property, not automatic: with unequal ball rates the same coarse-graining
 #        fails Kemeny-Snell and micro detail carries information (> 0) about the macro future.
 #   [F3] Kac ring (deterministic, reversible, recurrent): the macro law delta(t) = (1 - 2 mu)^t
-#        delta_0 holds with deviations ~ N^-1/2; exact recurrence at 2N steps; exact reversal.
-#   [F4] Predictive closure with ontic noise (markers resampled at rate p): the prediction error
+#        delta_0 holds with rms deviations ~ N^-1/2 (mean squared O(1/N)); exact recurrence at 2N
+#        steps; exact reversal.
+#   [F4] Predictive closure with ontic noise (all colours start at +1; independent markers with
+#        density mu, each refreshed after a move with probability p; Y = mean colour at t,
+#        M = initial marker pattern; 2t < N): the prediction error
 #        given the full micro state rises to that of the macro law; the fraction of the macro
 #        law's mean squared error that the starting markers remove, R = Var(E[Y|M])/Var(Y), falls
 #        from 100% (t = 1) to 45% (t = 6), 3.2% (t = 21) and 0.1% (t = 40), computed EXACTLY by a
-#        finite sum over path overlaps (Codex v2) and matched by the simulation's pooled estimate --
-#        micro detail stops mattering, the macro law stays accurate to its fluctuation level. Without noise
-#        micro predicts forever but needs all 2N bits exactly (bp12).
+#        finite sum over path overlaps, offsets 0 <= d < t (Codex v2), and matched by the
+#        simulation's pooled estimate -- micro detail stops mattering (approximate mean-square
+#        closure; only the equal-rate urn is exactly lumpable), and the macro law's mean squared
+#        error is O(1/N). Without noise micro predicts forever but needs all 2N bits exactly
+#        (bp12).
 #   [F5] Loschmidt: the actual evolved state reverses exactly to delta_0, but among 10^4 random
 #        micro states with the same macro value none does; the Boltzmann count puts the special
 #        set at exp(-dS) (print). The bottom-up arrow needs a low-entropy start (a premise);
-#        DT takes the second law as a premise (CP3). Recorded in the S7 premise ledger.
+#        DT takes the second law as a premise (CP3). Recorded in the premise ledger (SM S6,
+#        Table S3).
 
 from sage.all import *
 import numpy as np
@@ -233,14 +240,14 @@ grand = runs.mean(axis=(0, 2))                          # best macro predictor (
 E_macro = ((runs - grand[None, :, None]) ** 2).mean(axis=(0, 2))
 E_micro = runs.var(axis=2, ddof=1).mean(axis=0)
 F4 = [(t, float(E_macro[t]), float(E_micro[t])) for t in range(1, steps + 1)]
-# variance reduction: the fraction of the macro law's mean squared error that knowing the full
-# micro state removes, per starting pattern (mean and standard error over the K patterns).
+# variance reduction: the pooled fraction of the macro law's mean squared error that knowing the
+# full micro state removes (one estimand; bootstrap standard error over the K patterns).
 # 2026-12-17 (Codex v1 #10): replaces "1/2 ln(E_macro/E_micro) nats", which is not a mutual
 # information here (the count takes at most N+1 values, so I <= ln(N+1)).
 # 2026-12-17 (Codex v2 #5): the POOLED fraction R = 1 - E[Var(Y|M)]/Var(Y) (one estimand), not
 # a mean of per-pattern ratios; and its exact value from the path-overlap sum.
 Var_tot = runs.reshape(K, steps + 1, R).transpose(1, 0, 2).reshape(steps + 1, K * R).var(axis=1, ddof=1)
-frac = (1.0 - E_micro / Var_tot)[1:]
+frac = 1.0 - E_micro[1:] / Var_tot[1:]          # t = 0 (zero variance) sliced away first
 def R_exact(t, a=1 - 2*mu, r=1 - p4):
     LA = 0.0; LB = 0.0
     for d in range(t):
@@ -255,7 +262,7 @@ bs = []
 for _ in range(200):
     ix = rng.integers(0, K, K); rb = runs[ix]
     vt = rb.transpose(1, 0, 2).reshape(steps + 1, K * R).var(axis=1, ddof=1)
-    bs.append((1.0 - rb.var(axis=2, ddof=1).mean(axis=0) / vt)[1:])
+    bs.append(1.0 - rb.var(axis=2, ddof=1).mean(axis=0)[1:] / vt[1:])
 frac_se = np.array(bs).std(axis=0)
 ''', globals())
 for (t, em, ei) in F4[::5] + [F4[-1]]:
@@ -279,11 +286,11 @@ scal = float(np.mean(E_macro[10:] / E_macro4[10:]))
 ''', globals())
 print("  macro-law error: max N E_macro = %.2f (N = %d); E_macro(N)/E_macro(4N) = %.2f"
       % (N4 * max(em for (t, em, ei) in F4), N4, scal))
-ok("the macro law is exact as N -> oo: its error is a fluctuation ~ 1/N (fourfold N cuts it by "
-   "%.2f)" % scal, 3.2 < scal < 4.8)
+ok("the macro law's mean squared error is O(1/N) (rms O(N^-1/2)): fourfold N cuts it by "
+   "%.2f" % scal, 3.2 < scal < 4.8)
 print("  without noise (p = 0) the micro state predicts exactly forever -- but only from all")
-print("  2N = %d bits of colours and markers held exactly; with any finite information or any" % (2 * N4))
-print("  ontic noise the window closes (bp12).")
+print("  2N = %d bits of colours and markers held exactly; without that microstate information," % (2 * N4))
+print("  or with any ontic noise, the window closes (bp12).")
 
 # ---------------------------------------------------------------------------
 print("\n[F5] Loschmidt: the arrow needs a special initial state")
@@ -317,7 +324,7 @@ print("  delta(T = %d) = %.4f; the actual micro state run backwards returns to d
       % (T5, dT, back_special.mean()))
 print("  10^4 random micro states with the same delta(T), run backwards: largest |delta| = %.4f; "
       "%d reach 0.5" % (best, count))
-print("  Boltzmann count: states at delta(T) outnumber states at delta >= 0.5 by exp(%.0f)" % dS)
+print("  Boltzmann count (ratio at delta = 0.5): states at delta(T) outnumber states at delta = 0.5 by exp(%.0f)" % dS)
 ok("the actual state reverses exactly to delta_0 = 1 (reversible micro law)",
    abs(back_special.mean() - 1) < 1e-12)
 ok("but none of 10^4 typical states with the same macro value does (all stay near equilibrium): "

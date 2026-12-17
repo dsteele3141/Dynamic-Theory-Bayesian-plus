@@ -26,7 +26,8 @@
 #   [D3] Tracking instead of predicting (the demon as a Kalman-Bucy filter, bp3/bp14): the
 #        steady error is P = sqrt(q r) and the information rate is P/(2r) (Duncan), so
 #        P x rate = q/2 exactly. With ontic noise q > 0, halving the error doubles the bits per
-#        second, and P -> 0 needs infinite information rate: Landauer power >= kT ln2 x rate.
+#        second, and P -> 0 needs infinite information rate: if each bit is erased, the minimum
+#        Landauer power is kT ln2 x rate (bits).
 #        Discrete simulation confirms P = sqrt(q r).
 #   [D4] (print) Budgets: bits to predict a mole of gas for 1 s; the Landauer cost; the
 #        Bekenstein cap of a demon the size of the observable universe; the T = 0 quantum floor.
@@ -157,7 +158,7 @@ for (qq, rr, Pd, Pa) in D3:
     print("  q = %.2f, r = %.2f: discrete Kalman steady P = %.5f, sqrt(q r) = %.5f" % (qq, rr, Pd, Pa))
 ok("discrete Kalman filters (dt = 1e-4) converge to sqrt(q r) within 1 percent",
    all(abs(Pd / Pa - 1) < 0.01 for (_, _, Pd, Pa) in D3))
-print("  so the demon's Landauer power is >= kT ln2 x rate = kT ln2 x q/(2P ln2) = kT q/(2P) per")
+print("  so, if each bit is erased, the demon's minimum Landauer power is kT ln2 x rate = kT q/(2P) per")
 print("  tracked degree of freedom: with ontic noise q > 0 (FDT, bp8; hbar w/2 at T = 0, bp12),")
 print("  zero error costs infinite power.")
 
@@ -182,7 +183,7 @@ print("  T = 0 floor for an N2 molecule: zero-point width sqrt(hbar/2 m w) = %.1
 print("\nFinding: no physical demon is Laplace's demon. Ontic noise caps the horizon whatever the")
 print("  demon's memory (D1); beyond it micro knowledge has no predictive value and the macro laws")
 print("  are what remain (D2, bp17); tracking instead of predicting costs information at a rate")
-print("  inversely proportional to the error (D3), priced by Landauer. Ontic: the noise and the")
+print("  inversely proportional to the error (D3), with Landauer's minimum cost at erasure. Ontic: the noise and the")
 print("  horizon. Epistemic: the demon's knowledge, its Bayes filter and its budget.")
 
 print("\nAll checks passed.")

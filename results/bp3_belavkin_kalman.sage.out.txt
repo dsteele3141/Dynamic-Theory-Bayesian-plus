@@ -36,9 +36,9 @@ bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
   [PASS] exact solution: det P - r D = (det P(0) - r D) exp(-Int_0^t Vx ds / r) (d/dt of it = Vx (D - det P / r))
   squeezing H = -a(xp+px)/2, a = 1, initial det P = 2.25: Int Vx dt is finite, det P(2) = 0.5403, limit 0.5357, not r D = 0.25
   [PASS] counterexample: under squeezing Int Vx dt < oo and det P stays above r D (0.5403 -> 0.5357 > 0.25): convergence needs Int Vx dt = oo (true for the oscillator and free particle)
-  => the Hamiltonian (P = 0, reversible) predict step never changes the belief's phase-space
-     area; only noise and data do. Data shrink it; back-action refills it; they balance at
-     the uncertainty principle. The floor is a dynamical fact of the filter, not a postulate.
+  => the Hamiltonian (reversible, gamma = 0) predict step never changes the belief's phase-space
+     area; only noise and data do. Data shrink it; back-action refills it; when Int Vx dt
+     diverges they balance at r D >= hbar^2/4, the uncertainty bound, reached dynamically.
 
 [K5] Classical limit (Paper B) and the standard quantum limit
   [PASS] random walk: P' = q - P^2/r has exactly one positive fixed point, P* = sqrt(q r)

@@ -1,7 +1,7 @@
 /-
-  BP1 — Why the P = 0 sector is quantum, not classical (DT-Bayesian-plus, stage S1)
+  BP1 — Why reversible route-3 motion (γ = 0) is quantum, not classical (DT-Bayesian-plus, stage S1)
 
-  SOURCE (primary): routes chart (route 3, P = 0: no entropy production); gateway 5 quantum
+  SOURCE (primary): routes chart (route 3, P = 0 with P the pressure; reversible when uncoupled, γ = 0); gateway 5 quantum
   condition (discrete outcomes); identification (iii), imaginary Weyl gauge coupling;
   interpretations register Interps 2, 4, 24, 26.
   Companion Sage script: Layer3/Sage/bp1_reversibility.sage ([R1]–[R7]).

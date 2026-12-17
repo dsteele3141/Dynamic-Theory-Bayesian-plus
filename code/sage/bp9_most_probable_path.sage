@@ -1,9 +1,11 @@
 #!/usr/bin/env sage
-# bp9_most_probable_path - DT-Bayesian-plus, classical sector (Interp 25): least action = most probable
+# bp9_most_probable_path - DT-Bayesian-plus, classical sector (Interp 25): the damped path is the most
+#   probable path; least action (stationary action) is its weak-friction limit
 #
 # Source (primary): Interp 25 (classical determinism as the high-probability limit); routes chart
-#   (P = 0 conservative, P != 0 dissipative); Paper A row 3 (F - F_eq = kT KL); bp8 [F1] (the
-#   fluctuation-dissipation theorem forces noise wherever P != 0).
+#   (route 3, P = 0 with P the pressure); gamma = 0 conservative, gamma > 0 dissipative; Paper A
+#   row 3 (F - F_eq = kT KL); bp8 [F1] (the fluctuation-dissipation theorem forces noise wherever
+#   gamma > 0).
 # Context (standard): Onsager & Machlup 1953 (path probabilities of fluctuations); Freidlin & Wentzell
 #   1984 (large deviations of small-noise dynamics); Sanov 1957 (empirical distributions: rate = KL);
 #   Kurtz 1970 and van Kampen 1961 (law of large numbers / system-size expansion); Lorenz 1963/1969
@@ -11,10 +13,13 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - P != 0 coupling = friction gamma with FDT noise 2 gamma kT (bp8 [F1]); the
-#                    "size" N of a large-deviation principle = (action scale) / (noise scale).
-#   assumption     - Euler/Ito discretisation of the Langevin equation; Lorenz-63 with standard
-#                    parameters (sigma 10, rho 28, beta 8/3) as the chaotic test system.
+#   identification - the dissipative coupling = friction gamma (a force coefficient) with FDT noise
+#                    2 gamma kT (bp8 [F1]); the "size" N of a large-deviation principle = (action
+#                    scale) / (noise scale): a family whose noise amplitude scales as N^(-1/2) with an
+#                    N-independent cost I, relative discretised path weights at fixed initial data.
+#   ansatz         - Euler/Ito discretisation of the Langevin equation; Lorenz-63 with standard
+#                    parameters (sigma 10, rho 28, beta 8/3) as the chaotic test system; an
+#                    uncertain-frequency rotation as the integrable control (SM Table S2).
 #
 # Results:
 #   [M1] Onsager-Machlup: the probability of a whole path of a Langevin particle (mass M, potential
@@ -29,10 +34,13 @@
 #   [M3] with FDT noise the stationary density is exp(-H/kT) exactly (Fokker-Planck); with any other
 #        noise strength it is not: the probability landscape is the Boltzmann weight of the energy.
 #   [M4] Sanov: the probability that N samples show frequency a when the law is q falls as
-#        exp(-N KL(a||q)) (exact binomials, N up to 10^4), and KL = (F[a] - F_eq)/kT (Paper A row 3).
-#   [M5] how long determinism lasts: noise eps = N^(-1/2) amplified at rate lambda reaches O(1) at
-#        t* = ln N / (2 lambda); Lorenz-63 ensembles give slope dt*/d ln(1/eps) = 1/lambda; a harmonic
-#        oscillator (lambda = 0) control keeps a spread linear in eps (no horizon).
+#        exp(-N KL(a||q)) (exact binomials, N up to 10^4), and KL = (F[a] - F_eq)/kT per copy
+#        (Paper A row 3); for N copies Delta F_total = N Delta F_copy.
+#   [M5] how long determinism lasts: noise eps = N^(-1/2), added at every step from a common initial
+#        point and amplified exponentially at rate lambda, reaches a fixed threshold at
+#        t* = ln N / (2 lambda) + const (the constant set by the threshold); Lorenz-63 ensembles give
+#        slope dt*/d ln(1/eps) = 1/lambda; a harmonic oscillator (lambda = 0) control keeps a
+#        spread at t = 40 linear in eps (no logarithmic horizon seen).
 
 from sage.all import *
 import numpy as np
@@ -70,7 +78,7 @@ print("  with a = x'', the bracket is M x'' + V' + gam x' = -(dS/dx) + gam x', s
 print("  P[path] ~ exp(-I),  I = (1/4 gam kT) Int (dS/dx - gam x')^2 dt   (Onsager-Machlup).")
 
 # ---------------------------------------------------------------------------
-print("\n[M2] Most probable path = Newtonian (stationary-action) path")
+print("\n[M2] Most probable path = the damped Newtonian path; stationary action at weak friction")
 exec(r'''
 def om_cost(xs, Mv, g, kTv, Vp, h):
     vs = np.diff(xs) / h
@@ -139,7 +147,7 @@ ok("Fokker-Planck stationary with momentum noise 2 gam kT (FDT): exp(-H/kT), any
 res_c = fp_residual(2 * c * gam * kT).simplify_full()
 ok("with noise 2 c gam kT the residual is (c - 1) x (nonzero): Boltzmann only at c = 1",
    bool((res_c / (c - 1)).simplify_full() != 0) and bool(res_c.subs({c: 1}).simplify_full() == 0))
-print("  => the most-probable-path landscape is the energy, weighted by 1/kT: the P != 0 coupling")
+print("  => the most-probable-path landscape is the energy, weighted by 1/kT: the dissipative coupling")
 print("     (gam) and its noise (gam kT) are one thing, and they hand the classical path its probability.")
 
 # ---------------------------------------------------------------------------
@@ -165,11 +173,11 @@ ok("F[a] - F_eq = kT KL(a || Boltzmann) exactly (two levels)",
    bool((F_a - F_eq - kT * KLs).simplify_log().simplify_full() == 0)
    or bool((F_a - F_eq - kT * KLs).canonicalize_radical().simplify_full() == 0)
    or bool((F_a - F_eq - kT * KLs).log_expand().simplify_full() == 0))
-print("  => a deviation of N degrees of freedom costs exp(-N KL) = exp(-(F - F_eq)/kT): the classical")
+print("  => a deviation of N degrees of freedom costs exp(-N KL) = exp(-N (F_copy - F_eq,copy)/kT): the classical")
 print("     (most probable) behaviour is the free-energy minimum, sharp as N -> infinity.")
 
 # ---------------------------------------------------------------------------
-print("\n[M5] How long determinism lasts: t* = ln N / (2 lambda)")
+print("\n[M5] How long determinism lasts: t* = ln N / (2 lambda) + const (fixed threshold)")
 exec(r'''
 def lorenz(S):
     x_, y_, z_ = S[:, 0], S[:, 1], S[:, 2]
@@ -211,7 +219,7 @@ def sho(S):
 
 sp = [horizon(sho, np.array([1.0, 0.0, 0.0]), e, Tmax=40.0)[1] for e in (1e-6, 1e-9)]
 print("  harmonic oscillator (lambda = 0), spread at t = 40: eps 1e-6 -> %.2e, 1e-9 -> %.2e" % tuple(sp))
-ok("integrable control: no horizon, spread linear in eps (ratio %.0f vs 1000)" % (sp[0] / sp[1]),
+ok("integrable control: no logarithmic horizon seen by t = 40, spread linear in eps (ratio %.0f vs 1000)" % (sp[0] / sp[1]),
    sp[0] < 1e-4 and 800 < sp[0] / sp[1] < 1250)
 lam_leaf, N_leaf = 0.17, 1.0 / 4e-17
 print("  falling leaf (bp8): lambda %.2f, N = W l / kT = %.1e -> t* = %.0f time units, against a fall"
@@ -220,6 +228,7 @@ print("  time of ~300: thermal noise reaches the landing point well before the l
 ''', globals())
 
 print("\n  => Classical determinism is the large-N, low-noise limit of a probabilistic process: the")
-print("     stationary-action path is the most probable path, sharp as exp(-N I); chaos spends that")
-print("     sharpness at rate 2 lambda, so the deterministic window is t* = ln N / (2 lambda).")
+print("     damped path is the most probable path, sharp as exp(-N I), and stationary action is its")
+print("     weak-friction limit; chaos spends that sharpness at rate 2 lambda, so the deterministic")
+print("     window is t* = ln N / (2 lambda) up to a threshold constant.")
 print("\nAll checks passed.")

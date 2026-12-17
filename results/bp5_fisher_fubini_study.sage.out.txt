@@ -13,8 +13,8 @@ bp5_fisher_fubini_study.sage  (DT-Bayesian-plus, stage S5)
   [PASS] KL(p_theta || p_theta+eps d) = (eps^2/2) d.F.d + O(eps^3): kT KL (Paper A) has curvature kT F
 
 [F2] The sqrt p map: Fisher geometry is a sphere octant
-  [PASS] (1/4) sum dp^2/p = sum da^2 with a = sqrt p (n = 3): flat metric on the unit sphere sum a^2 = 1
-  [PASS] bit: Fisher distance between the two outcomes = int_0^1 dp/(2 sqrt(p(1-p))) = pi/2
+  [PASS] (1/4) sum dp^2/p = sum da^2 with a = sqrt p (n = 3): the flat ambient metric, inducing the round metric on sum a^2 = 1
+  [PASS] bit: quarter-Fisher distance between the two outcomes = int_0^1 dp/(2 sqrt(p(1-p))) = pi/2
   [PASS] arc length from outcome 0: s = arccos sqrt(p0) has |ds/dp| = 1/(2 sqrt(p(1-p))), so p0 = cos^2 s
 
 [F3] Fubini-Study = (1/4) Fisher + phase variance
@@ -25,7 +25,7 @@ bp5_fisher_fubini_study.sage  (DT-Bayesian-plus, stage S5)
 [F4] Why a ball: homogeneity + Fisher meridian + U(1) phase force K = 4
   [PASS] Gaussian curvature of ds^2 + f(s)^2 dphi^2 with f = sin(2s)/2 is K = -f''/f = 4
   [PASS] homogeneous (K const > 0), smooth pole (f(0) = 0, f'(0) = 1): f = sin(sqrt(K) s)/sqrt(K)
-  [PASS] closing at the other outcome, first zero at the Fisher length pi/2: sqrt(K) pi/2 = pi => K = 4
+  [PASS] closing at the other outcome, first zero at the quarter-Fisher length pi/2: sqrt(K) pi/2 = pi => K = 4
   [PASS] with K = 4 the surface is f = sin(2s)/2 = (1/2) sin theta (s = theta/2): exactly [F3]'s Bloch sphere
   [PASS] K = 0: f = s, f(pi/2) = pi/2 != 0: the surface never closes at the second outcome
   [PASS] K < 0 (K = -1/4, -1, -4, -9): f = sinh(sqrt(-K) s)/sqrt(-K) > 0 at pi/2: never closes

@@ -2,7 +2,7 @@
 # bp6_covariance_homogeneity - DT-Bayesian-plus stage S7a: reducing covariance and homogeneity to
 #   DT premises
 #
-# Source (primary): route 3 (P = 0 mechanics: kinetic energy + applied potentials, the first-law
+# Source (primary): route 3 (P = 0, P the pressure; mechanics: kinetic energy + applied potentials, the first-law
 #   work term; SR-EM N1 Newtonian limit); gateway 5 (Schrodinger QM, finite levels from the quantum
 #   condition); identification (iii) (the potential's phase exp(-i V t) is the per-outcome Weyl
 #   phase); Paper A row 3 (kT KL = excess free energy; second law); bp5 [F6] (reversible maps are
@@ -13,15 +13,21 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - (iii); P = 0 <=> reversible; Paper A's kT KL = excess free energy.
-#   identification - (P1) the P = 0 mechanics has kinetic energy and a generic (or freely applied)
-#                    potential (DT's route-3 mechanics);
-#                    (P3) the state metric is the maximal Fisher distance over measurements (the
-#                    operational reading of DT's stability metric for states).
-#   derived later  - (P2) every measurement is a position (pointer) reading after a reversible
-#                    evolution: premise here, derived in bp15-bp16 for potential and dipole
+#   identification - (iii); uncoupled route-3 motion (gamma = 0) is reversible; Paper A's kT KL =
+#                    excess free energy (derived there, imported here).
+#   identification - (P1a) route-3 mechanics has kinetic energy and an applied potential;
+#                    (P3) the state metric is the maximal statistical (Bhattacharyya, quarter-
+#                    Fisher) distance over measurements (the operational reading of DT's stability
+#                    metric for states).
+#   assumption     - (P1b) the control representation: independently available diagonal phase
+#                    generators and connected linear hopping on complex amplitudes, used as
+#                    SEPARATE linear generators (H1 does not evolve under one fixed sum);
+#                    the second law read as contraction of distinguishability under admissible
+#                    maps (C1 tests classical stochastic maps; the phase-sensitive case is assumed);
+#                    (P2) every measurement is a readout after a reversible evolution: an
+#                    operational premise, illustrated in bp15-bp16 for potential and dipole
 #                    couplings (up to multipole corrections).
-#   (Classes as in SM Table S2; revised 2026-12-17 after Codex review v1, comments only.)
+#   (Classes as in SM Table S2, revised 2026-12-17 after Codex review v3; comments only.)
 #
 # Results:
 #   [H1] HOMOGENEITY from mechanics: potentials (diagonal phases = (iii)) + kinetic hopping

@@ -14,8 +14,11 @@
 #   context        - the above.
 #   identification - the bath that supplies the noise has a rest frame (its four-velocity u^mu);
 #                    fluctuation-dissipation holds in that frame.
+#   imported       - special relativity and its Newtonian limit (SR-EM).
 #   ansatz         - a one-dimensional relativistic Langevin process dp = -alpha v dt + sqrt(2D) dW
 #                    (Ito) with D = alpha kT; a harmonic well for the path check.
+#   Dimensions: R1's normalisation, <E> and <v^2> use the 3D measure d^3p; R1's 15.7% tail and
+#   R2-R3 are one-dimensional. The printed Z is the shifted normalisation e^z Z.
 #
 # Results:
 #   [R1] JUTTNER. Every speed v = p c^2/E is below c (exactly); the 3D normalisation is
@@ -34,9 +37,10 @@
 #        Juttner state is the bath-frame form of one covariant law: the noise singles out the
 #        bath's frame, not a preferred frame of the world.
 #   [R5] NEWTONIAN LIMIT. The zero-cost path of the relativistic Langevin process is the damped
-#        relativistic equation dp/dt = F - alpha v; in a harmonic well it departs from the
-#        damped Newtonian path by ~(v/c)^2: < 3e-4 at v_max = 0.01c, > 1e-2 at 0.5c. The
-#        low-velocity condition recovers bp9's Newtonian mechanics.
+#        relativistic equation dp/dt = F - alpha v; integrating the deterministic equations over
+#        30 time units in a harmonic well, it departs from the damped Newtonian path by ~(v/c)^2:
+#        < 3e-4 at initial speed v_max = 0.01c, > 1e-2 at 0.5c. The low-velocity condition
+#        recovers bp9's Newtonian mechanics; for the stochastic process the limit is formal here.
 #   [R6] (print) kT/mc^2 for an electron at 300 K and in the solar core, a proton at 1e9 K.
 
 from sage.all import *
@@ -92,7 +96,7 @@ lo = juttner3(1000.0)
 hi = juttner3(0.01)
 ''', globals())
 for z_, Z_, Zf_, Em_, Ef_, v2_ in rows:
-    print("  z = mc^2/kT = %5.1f: Z = %.10f (Bessel %.10f), <E> = %.10f (m c^2 K1/K2 + 3kT = %.10f)" % (z_, Z_, Zf_, Em_, Ef_))
+    print("  z = mc^2/kT = %5.1f: Z_shifted = %.10f (Bessel %.10f), <E> = %.10f (m c^2 K1/K2 + 3kT = %.10f)" % (z_, Z_, Zf_, Em_, Ef_))
 ok("3D Juttner: normalisation 4 pi m^2 c kT K2(z) and <E> = m c^2 K1/K2 + 3kT (quadrature, to 1e-8)",
    all(abs(Z_ / Zf_ - 1) < 1e-8 and abs(Em_ / Ef_ - 1) < 1e-8 for _, Z_, Zf_, Em_, Ef_, _ in rows))
 kT_lo = 1 / 1000.0
@@ -199,6 +203,7 @@ pr = [("electron, 300 K", kB_*300/me_c2), ("electron, solar core 1.5e7 K", kB_*1
 for name_, r_ in pr:
     print("  %-30s kT/mc^2 = %.1e" % (name_, r_))
 print("  => everyday thermal noise is deep in the Newtonian limit; special relativity bounds the noise")
-print("     (speeds < c, causal paths) and the low-velocity condition recovers Newtonian mechanics.")
+print("     (speeds < c, causal paths) and the low-velocity condition recovers Newtonian mechanics")
+print("     (R5 integrates the deterministic equations; the stochastic version of the limit is formal here).")
 
 print("\nAll checks passed.")

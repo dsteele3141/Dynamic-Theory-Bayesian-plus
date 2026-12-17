@@ -2,15 +2,15 @@
 cp27_measurement_problem.sage  (classic problem 27)
 ======================================================================
 
-[M1] Premeasurement is P = 0
+[M1] Premeasurement is reversible (gamma = 0)
   [PASS] the pointer shift +-d is undone exactly before any record (fidelity 1.000000000000)
 
 [M2] Basis: the environment couples to the pointer's position
   [PASS] a single position packet stays pure (entropy 6.4e-15); the superposition of packets decoheres to H(p) = 0.6641 (0.6641)
 
-[M3] The record is written at P != 0
+[M3] The record is written by the gamma > 0 coupling
   S(system + pointer) = 0.664064, S(environment) = 0.664064, H(p) = 0.664064
-  [PASS] the environment holds the same H(p): the whole stays pure (P = 0 overall), the record is the P != 0 entropy of the parts
+  [PASS] the environment holds the same H(p): the whole stays pure (unitary overall), the record is the correlation between the parts
   [PASS] reversing the premeasurement after the record gives fidelity 0.528800 = p0^2 + p1^2 = 0.528800 < 1
 
 [M4] Objectivity: every environment qubit holds the record
@@ -20,16 +20,20 @@ cp27_measurement_problem.sage  (classic problem 27)
 
 [M5] The knower's update is Bayes on the position reading
   [PASS] P(x > 0) = |a|^2 = 0.620000 (Born) and the posterior is |0><0| (Luders; weight on |1> 2.5e-18)
-  [PASS] entropy written H(p) = average KL of the update (0.664064): the update is priced at kT H(p)
+  [PASS] entropy written H(p) = average KL(delta_k || p) of the update (0.664064); resetting it costs >= kT H(p)
 
 [M6] Status of the measurement problem in DT (print)
-  preferred basis    DERIVED       position, einselected by route-3 and EM couplings (bp15, bp16)
-  definite records   EXPLAINED     decoherence writes H(p) at P != 0, irreversibly (bp13; M3)
+  preferred basis    CHOSEN, TESTED position readout (P2, operational); stable and redundantly
+                                   encoded under route-3 and EM couplings (bp15, bp16; M2, M4)
+  definite records   EXPLAINED     decoherence (gamma > 0) writes H(p) irreversibly for this boundary,
+                                   given one realised readout (bp13; M3)
   objectivity        EXPLAINED     redundant records; observers agree (bp13 E7; M4)
-  update rule        BAYES         Luders = conditioning on the record, priced kT KL (bp2; M5)
-  dynamics           LINEAR        Schrodinger on P = 0, from the second law (bp7)
-  Born weights       DERIVED       Fisher -> Fubini-Study, given P1-P3 (bp5, bp5b, bp6)
-  which outcome      ONTIC CHANCE  not derived; CHSH (bp12) excludes local deterministic
+  update rule        BAYES         Luders = conditioning on the record (bp2; M5)
+  dynamics           LINEAR        Schrodinger for isolated route-3 motion, from the second law, given
+                                   (iii), the metric and contraction (bp7)
+  Born weights       DERIVED       Fisher -> Fubini-Study, given P1a, P1b, P2, P3 and contraction
+                                   (bp5, bp5b, bp6)
+  which outcome      ONTIC CHANCE  not derived; CHSH (bp12, setting independence) excludes local deterministic
                                    variables beneath it
   ontic: the record and its chances; epistemic: the knower's reading and update.
 

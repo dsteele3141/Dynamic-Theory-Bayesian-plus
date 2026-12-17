@@ -1,8 +1,9 @@
 #!/usr/bin/env sage
 # bp2_luders_record - DT-Bayesian-plus stage S2: the Luders rule as Bayesian conditioning on a
-#   P != 0 entropy record
+#   record formed by a gamma > 0 coupling
 #
-# Source (primary): routes chart (P = 0 reversible, P != 0 entropy-producing; Interps 2, 4);
+# Source (primary): routes chart (route 3, P = 0 with P the pressure); gamma = 0 reversible, gamma > 0
+#   dissipative (Interps 2, 4; the P -> gamma correction of 2026-12-17);
 #   Interp 26 (two levels: the record is ontic, the update is epistemic); Paper A row 3 (kT KL);
 #   cp6_landauer_demon (Landauer, Sagawa-Ueda); bp3_belavkin_kalman (continuous measurement);
 #   bp5/bp5b/bp6 (Born rule from geometry).
@@ -13,23 +14,29 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - P = 0 <=> reversible (unitary) coupling; P != 0 <=> entropy produced in the
-#                    system + pointer (the record); Paper A's kT KL.
-#   assumption     - the record is read out as a classical outcome (the dephased pointer is a
-#                    classical simplex, where ordinary Bayes applies).
+#   identification - Paper A's kT KL(p || pi_eq) = free-energy content (an imported result).
+#   ansatz         - the instrument: system-pointer premeasurement (a unitary, gamma = 0, on the
+#                    composite) and an environment that copies the pointer (the gamma > 0 coupling);
+#                    tracing out the environment raises the entropy of system + pointer. The
+#                    dephased pointer is read out as a classical outcome (a classical simplex,
+#                    where ordinary Bayes applies) (SM Table S2).
+#   assumption     - one realised classical readout.
 #
 # Results:
-#   [L1] Premeasurement is P = 0: U = P0 (x) I + P1 (x) X is unitary and leaves the entropy of
+#   [L1] Premeasurement is reversible (gamma = 0): U = P0 (x) I + P1 (x) X is unitary and leaves the entropy of
 #        system + pointer unchanged.
-#   [L2] The record is P != 0: the environment's copy of the pointer dephases it; the entropy of
+#   [L2] The record needs the gamma > 0 copy: the environment's copy of the pointer dephases it (traced out); the entropy of
 #        system + pointer rises from 0 to H(p) (pure input); the environment holds H(p).
 #   [L3] Bayes on the record = Luders: conditioning the dephased system + pointer on reading k
 #        gives P_k rho P_k / Tr(P_k rho) for random mixed rho, with probability Tr(P_k rho); the
 #        coherence inside the degenerate block survives (von Neumann's rule would remove it).
 #   [L4] Irreversibility: before the record U^dag restores the input exactly (fidelity 1); after
-#        it the fidelity is p0^2 + p1^2 < 1 -- the record cannot be undone at P = 0.
-#   [L5] Books balance: entropy written = mutual information I(S:pointer) = H(p) = average KL of
-#        the Bayesian update of the record; erasing the record costs >= kT H(p) (Landauer).
+#        it the fidelity is p0^2 + p1^2 < 1 -- the record cannot be undone on system + pointer alone.
+#   [L5] Books balance: entropy written = mutual information I(S:pointer) = H(p) = average
+#        KL(delta_k || p) of the Bayesian update of the record, an information measure (not the
+#        free-energy content kT KL(p || pi_eq), which vanishes for an equilibrium fair bit);
+#        resetting the record isothermally (symmetric memory states, no usable side information)
+#        costs >= kT H(p) (Landauer). L5 evaluates information; no work process is simulated.
 #   [L6] Continuous route (bp3): weak Kraus updates make <sigma_z> a martingale, so trajectories
 #        end at |0> with probability (1 + z0)/2 = Tr(P0 rho): Luders + Born from filtering.
 
@@ -102,7 +109,7 @@ U_SP = kron(P0, I2) + kron(P1, X)                    # premeasurement (S, pointe
 CN_PE = kron(I3, k0, I2) + kron(I3, k1, X)           # environment copies the pointer
 
 # ---------------------------------------------------------------------------
-print("\n[L1] Premeasurement is P = 0 (reversible)")
+print("\n[L1] Premeasurement is reversible (gamma = 0)")
 ok("U = P0 (x) I + P1 (x) X is unitary", np.allclose(U_SP.conj().T @ U_SP, np.eye(6)))
 rho = rand_rho(3)
 rSP0 = kron(rho, k0)
@@ -111,7 +118,7 @@ ok("entropy of system + pointer unchanged by the premeasurement (mixed input)",
    abs(vn(rSP1) - vn(rSP0)) < 1e-10)
 
 # ---------------------------------------------------------------------------
-print("\n[L2] The record is P != 0: entropy is produced")
+print("\n[L2] The record: the environment copy (gamma > 0) raises the entropy of system + pointer")
 psi_rho = rand_rho(3, pure=True)
 p = [float(np.trace(P0 @ psi_rho).real), float(np.trace(P1 @ psi_rho).real)]
 r1 = U_SP @ kron(psi_rho, k0) @ U_SP.conj().T
@@ -122,7 +129,7 @@ deph = kron(I3, k0) @ r1 @ kron(I3, k0) + kron(I3, k1) @ r1 @ kron(I3, k1)
 ok("tracing the environment = dephasing the pointer", np.allclose(rSP, deph))
 print("  pure input, p = (%.3f, %.3f): S(S+pointer) %.4f -> %.4f, H(p) = %.4f, S(env) = %.4f"
       % (p[0], p[1], vn(r1), vn(rSP), H(p), vn(rE)))
-ok("entropy of system + pointer rises from 0 to H(p): the record is written at P != 0",
+ok("entropy of system + pointer rises from 0 to H(p): the record is written by the gamma > 0 copy",
    vn(r1) < 1e-10 and abs(vn(rSP) - H(p)) < 1e-10)
 ok("the environment holds the same H(p) (whole S + pointer + env stays pure)",
    abs(vn(rE) - H(p)) < 1e-10 and vn(r2) < 1e-9)
@@ -164,8 +171,8 @@ back2 = UdE @ r2 @ UdE.conj().T
 F2 = float(np.trace(ptrace(back2, [3, 2, 2], [0]) @ psi_rho).real)
 print("  fidelity after U^dag: before record %.6f, after record %.6f, p0^2 + p1^2 = %.6f"
       % (F1, F2, p[0] ** 2 + p[1] ** 2))
-ok("before the record (P = 0 only) the premeasurement is undone exactly", abs(F1 - 1) < 1e-12)
-ok("after the record the fidelity is p0^2 + p1^2 < 1: the entropy record cannot be undone at P = 0",
+ok("before the record (premeasurement only) it is undone exactly", abs(F1 - 1) < 1e-12)
+ok("after the record the fidelity is p0^2 + p1^2 < 1: U^dag on system + pointer cannot undo it",
    abs(F2 - (p[0] ** 2 + p[1] ** 2)) < 1e-12 and F2 < 1 - 1e-3)
 
 # ---------------------------------------------------------------------------
@@ -175,9 +182,9 @@ I_SP = vn(ptrace(rSP, [3, 2], [0])) + vn(ptrace(rSP, [3, 2], [1])) - vn(rSP)
 avgKL = sum(pk * float(np.log(1 / pk)) for pk in p)     # KL(delta_k || p) averaged over k
 print("  H(p) = %.6f, I(S:pointer) = %.6f, average KL(posterior||prior) = %.6f" % (H(p), I_SP, avgKL))
 ok("mutual information I(S:pointer) = H(p) = entropy written", abs(I_SP - H(p)) < 1e-10)
-ok("= average KL of the Bayesian update of the record (Paper A: price kT KL on average)",
+ok("= average KL(delta_k || p) of the Bayesian update of the record (information gained)",
    abs(avgKL - H(p)) < 1e-12)
-print("  Landauer: resetting the pointer costs >= kT H(p) = kT x %.4f nats (CP6)" % H(p))
+print("  Landauer (print): isothermal reset of the pointer costs >= kT H(p) = kT x %.4f nats (CP6)" % H(p))
 
 # ---------------------------------------------------------------------------
 print("\n[L6] Continuous route: weak measurement is a martingale, giving Luders + Born")

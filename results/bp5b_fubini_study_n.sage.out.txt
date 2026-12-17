@@ -3,7 +3,7 @@ bp5b_fubini_study_n.sage  (DT-Bayesian-plus, stage S5b, N > 2)
 ======================================================================
 
 [N1] Real slice and phase symmetries
-  [PASS] N = 4: (1/4) sum dp^2/p = sum da^2 (a = sqrt p): the real slice is the unit-sphere octant
+  [PASS] N = 4: (1/4) sum dp^2/p = sum da^2 (a = sqrt p): the real slice is the unit-sphere orthant
   [PASS] conjugation phi -> -phi flips any dp dphi term (gx dp dphi -> -gx dp dphi): an isometry forces gx = 0
   => g = (1/4) Fisher (real slice) + G(p)(dphi, dphi); G does not depend on the phases
      (phase translations are isometries, identification (iii)).

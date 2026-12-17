@@ -1,5 +1,5 @@
 /-
-  BP15 — Deriving premise P2: the pointer is position (DT-Bayesian-plus)
+  BP15 — Premise P2 (operational) illustrated: the pointer is position for the couplings modelled (DT-Bayesian-plus)
 
   SOURCE (primary): routes chart (route 3: forces from position-dependent potentials);
   bp6 (premise P2), bp13 (decoherence model), bp2 (Bayes on the record = Lüders).

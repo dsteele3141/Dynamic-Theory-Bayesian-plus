@@ -3,8 +3,8 @@
 #   law of macroscopic thermodynamics is the high-probability limit of exact fluctuation theorems
 #
 # Source (primary): DT's second law (an input of the framework, SM Table S2); Paper A row 3
-#   (F - F_eq = kT KL); bp9 M4 (Sanov: macroscopic deviations cost kT KL); bp17 (macro laws
-#   exact up to 1/N).
+#   (F - F_eq = kT KL); bp9 M4 (Sanov: macroscopic deviations cost kT KL); bp17 (macro-law mean
+#   squared error O(1/N)).
 # Context (standard): Jarzynski equality <exp(-W/kT)> = exp(-dF/kT) (Jarzynski 1997); Crooks
 #   fluctuation theorem P_F(W)/P_R(-W) = exp((W - dF)/kT) (Crooks 1999); Jensen's inequality;
 #   overdamped Langevin dynamics in a harmonic trap (Seifert 2012 review).
@@ -13,25 +13,34 @@
 #   context        - the above.
 #   identification - work and free energy are DT's first-law work term and Paper A's F.
 #   ansatz         - an overdamped Brownian particle (gamma = kT = 1) in a harmonic trap, dragged
-#                    at constant speed or stiffened linearly in time, starting in equilibrium.
+#                    at constant speed or stiffened linearly in time (trap stiffness k, written
+#                    kappa in the SM), starting in equilibrium, in a common bath at temperature T.
 #
 # Results:
 #   [T1] JARZYNSKI. Dragged trap (dF = 0): <exp(-W)> = 1 while <W> > 0, and W is Gaussian with
 #        mean v^2 [tau - (1 - e^{-k tau})/k] and variance 2kT<W>. Stiffened trap (k 1 -> 4,
-#        dF = kT ln 2): <exp(-W)> = 1/2 while <W> > dF. The reverse estimator exp(-W_R) has an
-#        infinite second moment for this protocol (Codex v2), so the reverse check uses the
-#        exact expectation of the discretised Gaussian process, det(I + dk C)^(-1/2), not a
-#        3-SE Monte Carlo test; the Monte Carlo value is printed as an illustration. Exact Gaussian identity
+#        dF = kT ln 2): <exp(-W)> = 1/2 while <W> > dF. The reverse estimator exp(-W_R) has a
+#        finite first and an infinite second moment for this protocol (Codex v2), so the reverse
+#        check uses the exact expectation of the discretised Gaussian process,
+#        det(I + dk C)^(-1/2) with C the pre-increment position covariance (0.4998 and 2.0023
+#        against the continuum targets 1/2 and 2), not a 3-SE Monte Carlo test; the Monte Carlo
+#        value is printed without an error bar, as an illustration. Exact Gaussian identity
 #        <exp(-bW)> = exp(-b mu + b^2 sigma^2/2) = 1 iff sigma^2 = 2 mu/b.
 #   [T2] CROOKS. Forward (k 1 -> 4) and reverse (k 4 -> 1) work distributions satisfy
-#        ln[P_F(W)/P_R(-W)] = W - dF: fitted slope 1 and crossing at W = dF. Each histogram is
+#        ln[P_F(W)/P_R(-W)] = W - dF: theoretical slope 1 and crossing at W = dF (fitted 0.989
+#        and 0.695 against dF = 0.693). Each histogram is
 #        normalised by its FULL sample size (separate density=True normalisation on a window
 #        shifts the crossing by ln(Z_R/Z_F); Codex v2).
-#   [T3] THE SECOND LAW AS A LIMIT. Single trajectories "violate" W >= dF with probability
-#        Phi(-sqrt(mu/2kT)) with the analytic mu (dragged trap, matches simulation); for N independent copies the
-#        probability is Phi(-sqrt(N mu/2kT)) <= exp(-N mu/4kT)/2, so the deterministic
-#        second law W >= dF is the N -> oo limit, sharp as e^{-N I} (bp9 M4).
-#   [T4] (print) Scale: a mole-scale work of 1 J at 300 K has mu/kT ~ 2e20.
+#   [T3] THE SECOND LAW AS A LIMIT. In the dragged trap the work is Gaussian with mean
+#        dissipation mu = <W> - dF per copy; single trajectories "violate" W >= dF with
+#        probability Phi(-sqrt(mu/2kT)) with the analytic mu (matches simulation); for N
+#        independent copies the probability that the total work falls below N dF is
+#        Phi(-sqrt(N mu/2kT)) <= exp(-N mu/4kT)/2 (a logarithmic rate mu/4kT per copy), so the
+#        deterministic second law W >= dF is the N -> oo limit, sharp as e^{-N I} (bp9 M4). For
+#        general independent copies with positive mean dissipation the law of large numbers
+#        suffices.
+#   [T4] (print) Scale: a mole-scale work of 1 J at 300 K has mu/kT ~ 2e20 (the exponential
+#        estimate assumes Gaussian work).
 
 from sage.all import *
 import numpy as np
@@ -101,7 +110,7 @@ ok("dragged trap (dF = 0): <exp(-W)> = 1 within 3 SE, while <W> > 0 (dissipated 
 ok("dragged trap: <W> = v^2 [tau - (1 - e^{-k tau})/k] within 3 SE + dt bias, and Var W = 2kT <W> (Gaussian work, to 3%)",
    abs(jd[2] - mu_th) < 3 * jd[3] + 2e-3 and abs(jd[4] / (2 * jd[2]) - 1) < 0.03)
 print("  stiffened trap k 1 -> 4: <e^-W> = %.4f +- %.4f (e^-dF = 0.5), <W> = %.4f > dF = ln 2 = %.4f" % (jf[0], jf[1], jf[2], np.log(2)))
-print("  reverse k 4 -> 1:        <e^-W> = %.4f +- %.4f (e^+dF = 2)" % (jr[0], jr[1]))
+print("  reverse k 4 -> 1:        <e^-W> = %.4f (Monte Carlo illustration; infinite-variance estimator, no error bar; e^+dF = 2)" % jr[0])
 exec(r'''
 def exact_moment(k0, k1, m, tau=1.0, dt=1e-3):
     # x_0 ~ N(0, 1/k0); x_{i+1} = a_i x_i + sqrt(2dt) xi_i, a_i = 1 - k_{i+1} dt; W = (dk/2) sum_{i<steps} x_i^2.

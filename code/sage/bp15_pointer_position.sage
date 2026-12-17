@@ -1,8 +1,8 @@
 #!/usr/bin/env sage
-# bp15_pointer_position - DT-Bayesian-plus: deriving premise P2 (measurements are pointer =
-#   position readings after reversible evolution) from route-3 mechanics
+# bp15_pointer_position - DT-Bayesian-plus: realising premise P2 (measurements are position
+#   readouts after reversible evolution), an operational premise, in models of route-3 mechanics
 #
-# Source (primary): routes chart (route 3, P = 0 mechanics: forces from position-dependent
+# Source (primary): routes chart (route 3, P = 0 with P the pressure; mechanics: forces from position-dependent
 #   potentials, V(x_i - x_j)); bp6 (premise P2; controllability: any basis is reachable by a
 #   reversible W); bp13 (decoherence model; the pointer basis was GIVEN by a QND coupling there);
 #   bp2 (Bayes on the record = Luders); Interps 4, 26.
@@ -14,9 +14,11 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - route 3 (P = 0): every interaction is a potential, a function of the
+#   identification - route 3: the interactions modelled here are potentials, functions of the
 #                    positions (V(x), V(x_i - x_j), scattering phases exp(i k.x)); environment
-#                    records as in bp13.
+#                    records as in bp13. Terms: the readout is the apparatus observable (P2);
+#                    pointer states are the states stable under a specified channel; a record is
+#                    an accessible correlation with the readout.
 #   ansatz         - environment couplings are generic smooth functions of position (local fields).
 #   (Momentum couplings p.A from electromagnetism are reduced to position couplings x.E in the
 #    long-wavelength dipole gauge (Goppert-Mayer); not checked here.)
@@ -36,8 +38,8 @@
 #        saturating at 1 (Joos-Zeh).
 #   [Q4] Lattice simulation (16 sites, hopping, 6 environment spins with position-dependent
 #        couplings, full Hamiltonian): every position eigenstate produces less entropy than every
-#        momentum eigenstate; the einselected basis is position.
-#   [Q5] Stern-Gerlach: spin -> position by a reversible (P = 0) coupling F sigma_z z (separation
+#        momentum eigenstate and each of 8 sampled random states; the einselected basis is position.
+#   [Q5] Stern-Gerlach: spin -> position by a reversible (gamma = 0) coupling F sigma_z z (separation
 #        F t^2/m, exact Heisenberg solution); split-step wave packets: branch overlap -> 0, and
 #        Bayes on the sign of z gives spin up with probability |a|^2 and the Luders state (bp2).
 #        A spin measurement IS a position reading after reversible evolution: P2(b) in a case.
@@ -66,7 +68,7 @@ def zero(e):
 
 
 print("=" * 70)
-print("bp15_pointer_position.sage  (DT-Bayesian-plus: deriving P2)")
+print("bp15_pointer_position.sage  (DT-Bayesian-plus: realising P2 in models)")
 print("=" * 70)
 
 # ---------------------------------------------------------------------------
@@ -217,7 +219,7 @@ print("  time-averaged system entropy: position states %.3f-%.3f, momentum state
       "random %.3f-%.3f" % (min(S_pos), max(S_pos), min(S_mom), max(S_mom), min(S_rand), max(S_rand)))
 ok("every position eigenstate produces less entropy than every momentum eigenstate "
    "(max %.3f < min %.3f)" % (max(S_pos), min(S_mom)), max(S_pos) < min(S_mom))
-ok("and less than every random state: the einselected (pointer) basis is position",
+ok("and less than each of 8 sampled random states: the einselected (pointer) basis is position",
    max(S_pos) < min(S_rand))
 
 # ---------------------------------------------------------------------------
@@ -268,10 +270,11 @@ ok("branch overlap falls to machine precision (< 1e-12 from t = %.0f on): the sp
 ok("Bayes on the position reading z > 0: P = |a|^2 = 0.7 (Born) and posterior = |up><up| "
    "(Luders, bp2)", abs(p_up - 0.7) < 1e-9 and abs(r_spin[0, 0] - 1) < 1e-9 and abs(r_spin[0, 1]) < 1e-9)
 
-print("\nOntic vs epistemic: the pointer basis is ONTIC (selected by the world's position-")
-print("  dependent couplings, whoever is watching); the reading of a position and the Bayes update")
-print("  on it are EPISTEMIC (the knower's). P2 is now: route 3 makes every coupling a function of")
-print("  position, so position is the einselected pointer, and any other observable is read as")
-print("  position after a reversible (P = 0) coupling, as in Stern-Gerlach.")
+print("\nOntic vs epistemic: the pointer states are ONTIC (selected by the world's position-")
+print("  dependent couplings, whoever is watching), and so is a physical reading, one realised")
+print("  readout; its interpretation and the Bayes update on it are EPISTEMIC (the knower's).")
+print("  P2 stays an operational premise, illustrated in these models: for the potential couplings")
+print("  modelled, position is the einselected pointer, and another observable is read as position")
+print("  after a reversible (gamma = 0) coupling, as in Stern-Gerlach.")
 
 print("\nAll checks passed.")

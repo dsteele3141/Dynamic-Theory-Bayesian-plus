@@ -7,7 +7,7 @@ bp21_fluctuation_theorems.sage  (DT-Bayesian-plus: the second law as a limit)
   [PASS] dragged trap (dF = 0): <exp(-W)> = 1 within 3 SE, while <W> > 0 (dissipated work)
   [PASS] dragged trap: <W> = v^2 [tau - (1 - e^{-k tau})/k] within 3 SE + dt bias, and Var W = 2kT <W> (Gaussian work, to 3%)
   stiffened trap k 1 -> 4: <e^-W> = 0.4992 +- 0.0008 (e^-dF = 0.5), <W> = 0.9337 > dF = ln 2 = 0.6931
-  reverse k 4 -> 1:        <e^-W> = 2.0203 +- 0.0143 (e^+dF = 2)
+  reverse k 4 -> 1:        <e^-W> = 2.0203 (Monte Carlo illustration; infinite-variance estimator, no error bar; e^+dF = 2)
   exact (discretised Gaussian): <e^-W_F> = 0.49980, <e^-W_R> = 2.00226; <e^-2W_R> = infinite (min eigenvalue -0.1168)
   Monte Carlo reverse value above is an illustration only: its estimator has infinite variance
   [PASS] stiffened trap: <exp(-W)> = exp(-dF) = 1/2 (forward) and 2 (reverse), dF = (kT/2) ln(k1/k0): exact for the discretised process to 0.5%, and the forward Monte Carlo within 3 SE + 0.5%

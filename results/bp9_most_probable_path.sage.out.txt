@@ -8,7 +8,7 @@ bp9_most_probable_path.sage  (DT-Bayesian-plus, classical sector, Interp 25)
   with a = x'', the bracket is M x'' + V' + gam x' = -(dS/dx) + gam x', so
   P[path] ~ exp(-I),  I = (1/4 gam kT) Int (dS/dx - gam x')^2 dt   (Onsager-Machlup).
 
-[M2] Most probable path = Newtonian (stationary-action) path
+[M2] Most probable path = the damped Newtonian path; stationary action at weak friction
   I(damped Newton) = 1.62e-20;  I(+0.01 bump) = 8.1999e-04, I(-0.01) = 8.3240e-04, I(+0.02) = 3.2557e-03
   [PASS] the damped Newtonian path (M x'' + V' + gam x' = 0) costs nothing: I = 0 (to rounding)
   conservative path under friction gam = 0.1, 0.01: I = 0.1040, 0.01040 (gam Int x'^2/4kT = 0.1040, 0.01040)
@@ -21,7 +21,7 @@ bp9_most_probable_path.sage  (DT-Bayesian-plus, classical sector, Interp 25)
 [M3] The stationary probability landscape is exp(-H/kT) iff the noise obeys FDT
   [PASS] Fokker-Planck stationary with momentum noise 2 gam kT (FDT): exp(-H/kT), any potential U
   [PASS] with noise 2 c gam kT the residual is (c - 1) x (nonzero): Boltzmann only at c = 1
-  => the most-probable-path landscape is the energy, weighted by 1/kT: the P != 0 coupling
+  => the most-probable-path landscape is the energy, weighted by 1/kT: the dissipative coupling
      (gam) and its noise (gam kT) are one thing, and they hand the classical path its probability.
 
 [M4] Sanov: the price of a deviation is KL, which is free energy / kT (Paper A row 3)
@@ -30,21 +30,22 @@ bp9_most_probable_path.sage  (DT-Bayesian-plus, classical sector, Interp 25)
   N = 10000: -(1/N) log P(frequency 1/2) = 0.087660;  KL(a||q) = 0.087177
   [PASS] -(1/N) log P -> KL(a||q) (errors 2.5e-02, 3.7e-03, 4.8e-04, shrinking ~ log N / 2N)
   [PASS] F[a] - F_eq = kT KL(a || Boltzmann) exactly (two levels)
-  => a deviation of N degrees of freedom costs exp(-N KL) = exp(-(F - F_eq)/kT): the classical
+  => a deviation of N degrees of freedom costs exp(-N KL) = exp(-N (F_copy - F_eq,copy)/kT): the classical
      (most probable) behaviour is the free-energy minimum, sharp as N -> infinity.
 
-[M5] How long determinism lasts: t* = ln N / (2 lambda)
+[M5] How long determinism lasts: t* = ln N / (2 lambda) + const (fixed threshold)
   Lorenz: noise eps = [0.001, 1e-06, 1e-09, 1e-12] -> horizon t* = [5.09, 14.59, 21.4, 27.54]
   slope dt*/d ln(1/eps) = 1.074;  1/lambda_Lorenz = 1/0.9056 = 1.104
   [PASS] chaotic horizon grows only logarithmically: slope within 25% of 1/lambda
   [PASS] t* = ln N / (2 lambda) + const with N = 1/eps^2: each 10^6 in N buys ~ln(10^6)/(2 lambda) = 7.6
   harmonic oscillator (lambda = 0), spread at t = 40: eps 1e-6 -> 6.38e-06, 1e-9 -> 6.38e-09
-  [PASS] integrable control: no horizon, spread linear in eps (ratio 1000 vs 1000)
+  [PASS] integrable control: no logarithmic horizon seen by t = 40, spread linear in eps (ratio 1000 vs 1000)
   falling leaf (bp8): lambda 0.17, N = W l / kT = 2.5e+16 -> t* = 111 time units, against a fall
   time of ~300: thermal noise reaches the landing point well before the leaf does (bp8 [F4]).
 
   => Classical determinism is the large-N, low-noise limit of a probabilistic process: the
-     stationary-action path is the most probable path, sharp as exp(-N I); chaos spends that
-     sharpness at rate 2 lambda, so the deterministic window is t* = ln N / (2 lambda).
+     damped path is the most probable path, sharp as exp(-N I), and stationary action is its
+     weak-friction limit; chaos spends that sharpness at rate 2 lambda, so the deterministic
+     window is t* = ln N / (2 lambda) up to a threshold constant.
 
 All checks passed.

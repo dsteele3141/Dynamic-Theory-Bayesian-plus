@@ -13,10 +13,10 @@ bp10_gravitational_chaos.sage  (DT-Bayesian-plus, classical sector, Interp 25)
 
 [G3] Pythagorean three-body problem (masses 3, 4, 5 released from rest): chaos, then escape
   offset 1e-10 in x1: separation at t = 15, 36, 50, 64 = 3.9e-10, 5.6e-07, 1.2e-03, 2.1e+00; finite-time lambda 0.37
-  [PASS] energy conserved to 1e-9 through the close encounters (|dE/E| = 6.5e-10)
+  [PASS] final relative energy error of the reference run < 1e-9 (|dE/E| = 6.5e-10)
   [PASS] a 1e-10 offset is amplified > 1e9 by t = 64 (finite-time lambda > 0.2): gravitational chaos
   t = 70: (4,5) separation 0.12, binding energy -18.19; body 3 at distance 28.7 from the binary
-  [PASS] final state: bound (4, 5) binary (E < 0) and body 3 escaping (> 5 from it): Szebehely-Peters
+  [PASS] t = 70: bound (4, 5) binary (E < 0) and body 3 more than 5 units from it (Szebehely-Peters: escape)
 
 [G4] Henon-Heiles: a star in a galactic potential; one energy, chaotic and regular orbits
   E = 1/8: orbit A (y0 = -0.1) lambda = 0.0544;  orbit B (y0 = 0.3) lambda = 0.0002

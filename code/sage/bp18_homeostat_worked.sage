@@ -7,20 +7,23 @@
 #   S4.5 and the integral-gain map V1-V5).
 # Context (standard): Kalman-Bucy filter (1961); Duncan's theorem (1970); the internal model
 #   principle (Francis & Wonham 1976); Topp et al. (2000) beta-cell model, Table 1 parameters;
-#   Landauer (1961) via CP6; Paper A row 3 (price kT KL).
+#   Landauer (1961) via CP6; Paper A row 3 (free-energy content kT KL).
 # Inputs:
 #   context        - the above.
 #   identification - the load's volatility q_d is ontic physiological noise (FDT noise of bp8 at
 #                    the bottom); the estimator (x_hat, d_hat) and its covariance P are epistemic;
-#                    the information the estimator takes in is a record written at P != 0 and
-#                    priced kT per nat (CP6, Paper A row 3).
-#   ansatz         - Paper B's linear loop: dx = (-a x + u + d) dt + dw_x, load a random walk of
-#                    volatility q_d, sensed with noise r; action u = -l x_hat - d_hat (adopted in
-#                    Paper B, not derived). Topp's model for the glucose case.
+#                    if each nat the estimator takes in is recorded and erased, the reset costs at
+#                    least kT per nat (CP6); an information rate is not by itself a stored entropy
+#                    rate.
+#   ansatz         - Paper B's linear loop: dx = (-a x + u + d) dt + dw_x, latent load d a random
+#                    walk of volatility q_d; only x is observed, dy = x dt + sqrt(r) dV; action
+#                    u = -l x_hat - d_hat (adopted in Paper B, not derived). Topp's model for the
+#                    glucose case; the believed volatility may differ from the true one (H4).
 # Results:
 #   [H1] Paper B's Riccati equation for z = (x, d) is solved exactly: P12 = sqrt(q_d r),
 #        k2 = sqrt(q_d/r), k1 = -a + sqrt(a^2 + q_x/r + 2 k2), P22 = P12 (a + k1). The (2,2) entry
-#        is bp3's random-walk Riccati with P12 in place of P. Paper B's numbers k1 = 2.148,
+#        is dP22/dt = q_d - P12^2/r, whose steady state is bp3's random-walk equation for the
+#        cross-covariance, P12^2 = q_d r. Paper B's numbers k1 = 2.148,
 #        k2 = 2.236 are reproduced.
 #   [H2] Filtered PI form: integral gain k_i = k2 (a+l)/(a+l+k1) from the controller transfer
 #        function (0.80 for Paper B's loop, against k2 = 2.236); k_i -> k2 for a fast plant.
@@ -28,16 +31,21 @@
 #        t -> oo (more slowly as q_d falls); a body that believes its load cannot change (q_d = 0,
 #        the deterministic belief, load estimate frozen) has k2 = 0 and keeps the offset
 #        d (a+l+k1)/(a(a+l+k1) + l k1). The limits q_d -> 0 and t -> oo do not commute.
-#   [H4] Calibration: kappa = 6.80, 1.00, 0.34 for q_d/10, q_d, 10 q_d (Paper B's values); a
-#        closed-loop Monte Carlo gives kappa ~ 1 at the true volatility.
+#   [H4] Calibration: kappa = Var(d - d_hat)/P22, a ratio of load-error VARIANCES, = 6.80, 1.00,
+#        0.34 for believed/true volatility ratios 0.1, 1, 10 (Paper B's values); in rms the
+#        factors are 2.61 and 1.71; a closed-loop Monte Carlo gives kappa ~ 1 at the true volatility.
 #   [H5] Price: Duncan's information rate is k1/2 nats per unit time, and
 #        P22 x rate = q_d + P12 q_x/(2r) - a k1 P12/2, exactly q_d for a = q_x = 0 (cp28's
-#        P x rate = q/2 for a load seen through an integrator). Halving the load error doubles
-#        the bits; the Landauer power kT q_d/P22 diverges as P22 -> 0.
+#        P x rate = q/2 for a load seen through an integrator). When a = q_x = 0, halving the load
+#        error doubles the bits, and as r -> 0 the minimum Landauer power kT q_d/P22 (if each nat
+#        is erased) diverges. In general P22^2 = q_d (a^2 r + q_x + 2 sqrt(q_d r)): with q_x > 0
+#        the load error keeps a floor (0.0224 here) while the minimum power kT k1/2 can diverge.
 #   [H6] Worked case, glucose: Topp's beta-cell mass is an integral controller with set point
 #        G* = 100 mg/dl independent of insulin sensitivity; with the mass held fixed, halving
-#        S_I gives G = 132.9. Its integral gain lambda_B = 0.0142/day reads as a believed drift
-#        time sqrt(r/q_d) = 70 days and an information rate lambda_B/2 ~ 0.01 bit/day (print).
+#        S_I gives G = 132.9. Its integral gain lambda_B = 0.0142/day reads, conjecturally (through
+#        the fast-plant limit; it needs a dimensional map from estimator to physiology, and Topp's
+#        feedback law is not shown to compute a posterior), as a believed drift time
+#        sqrt(r/q_d) = 70 days and an information rate lambda_B/2 ~ 0.01 bit/day (print).
 
 from sage.all import *
 import numpy as np
@@ -126,7 +134,7 @@ ok("q_d > 0 (k2 != 0): the steady state is x = 0 and d_hat = d (exact rejection)
 sol0 = solve([-a * x_ - l * xh_ + d0 == 0, -(a + l) * xh_ + kk1 * (x_ - xh_) == 0], [x_, xh_],
              solution_dict=True)
 offset = d0 * (a + l + kk1) / (a * (a + l + kk1) + l * kk1)
-ok("q_d -> 0 (k2 = 0, d_hat stuck at 0): offset x = d (a+l+k1)/(a(a+l+k1) + l k1) != 0",
+ok("q_d = 0, estimate frozen (k2 = 0, d_hat stuck at 0): offset x = d (a+l+k1)/(a(a+l+k1) + l k1) != 0",
    zero(sol0[0][x_] - offset))
 exec(r'''
 def run_step(k1v, k2v, a=0.2, l=1.0, d=1.0, T=60.0, dt=1e-3):
@@ -214,14 +222,17 @@ ok("a = q_x = 0: P22 x rate = q_d exactly (cp28's P x rate = q/2, for a load beh
 prod_n = float((P22 * rate).subs(pB))
 print("  Paper B loop: P22 = %.4f, rate = %.3f nats per unit time, product %.4f vs q_d = 0.05"
       % (float(P22.subs(pB)), float(rate.subs(pB)), prod_n))
+print("  (print) with q_x = 0.01 > 0 the load error keeps a floor as r -> 0: P22 -> sqrt(q_d q_x) = %.5f"
+      % float(sqrt(0.05 * 0.01)))
 rr = var('rr')
 P22r = (P22).subs({a: 0, qx: 0, qd: 1, r: rr})
 rate_r = (rate).subs({a: 0, qx: 0, qd: 1, r: rr})
-ok("finer senses (r -> 0): load error P22 -> 0 while the rate -> oo, so the Landauer power "
-   "kT q_d / P22 diverges",
+ok("a = q_x = 0, finer senses (r -> 0): load error P22 -> 0 while the rate -> oo, so the minimum "
+   "Landauer power kT q_d / P22 (if each nat is erased) diverges",
    bool(limit(P22r, rr=0, dir='+') == 0) and bool(limit(rate_r, rr=0, dir='+') == oo))
 print("  ontic: the load volatility q_d (noise in the body and its world); epistemic: the estimate")
-print("  and its error P22; the record is written at rate k1/2 and costs >= kT per nat (CP6).")
+print("  and its error P22; information arrives at rate k1/2, and if each nat is erased the reset")
+print("  costs >= kT per nat (CP6).")
 
 # ---------------------------------------------------------------- [H6]
 print("\n[H6] Worked case: glucose and the beta-cell mass (Topp et al. 2000, Table 1)")
@@ -264,12 +275,13 @@ G_end = solT.y[0, -1]
 print("  full Topp model, S_I halved at t = 0: peak G = %.1f, G(2000 d) = %.3f mg/dl" % (Gpk, G_end))
 ok("full model: glucose rises towards the fixed-mass value, then the mass integrates it back to 100",
    Gpk > 120 and abs(G_end - 100) < 0.05)
-print("  Bayesian-plus reading (V3, print): k_i = k2 = sqrt(q_d/r) for this fast plant, so the believed")
+print("  Bayesian-plus reading (V3, print, conjectural: needs a dimensional map from estimator to")
+print("  physiology): k_i = k2 = sqrt(q_d/r) for this fast plant, so the believed")
 print("  drift time of insulin resistance is sqrt(r/q_d) = 1/lambda_B = %.0f days; the loop takes in about"
       % (1 / lamB))
 print("  lambda_B/2 = %.4f nats/day = %.4f bit/day about its load (Duncan, scalar random walk), whose"
       % (lamB / 2, lamB / 2 / log(2.0)))
-print("  Landauer price kT ln 2 per bit is negligible beside the metabolic cost of the cells: the")
+print("  minimum Landauer cost kT ln 2 per erased bit is negligible beside the metabolic cost of the cells: the")
 print("  information bound is a floor, not the budget.")
 
 print("\nOntic vs epistemic: the load and its volatility, the noise in the senses and the glucose")

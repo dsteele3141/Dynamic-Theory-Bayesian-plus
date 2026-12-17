@@ -1,5 +1,5 @@
 ======================================================================
-bp15_pointer_position.sage  (DT-Bayesian-plus: deriving P2)
+bp15_pointer_position.sage  (DT-Bayesian-plus: realising P2 in models)
 ======================================================================
 
 [Q1] Position couplings select position: the commutant of f(x) is the functions of x
@@ -25,7 +25,7 @@ bp15_pointer_position.sage  (DT-Bayesian-plus: deriving P2)
 [Q4] Lattice: position-dependent couplings einselect position
   time-averaged system entropy: position states 0.424-0.546, momentum states 2.518-2.533, random 2.261-2.367
   [PASS] every position eigenstate produces less entropy than every momentum eigenstate (max 0.546 < min 2.518)
-  [PASS] and less than every random state: the einselected (pointer) basis is position
+  [PASS] and less than each of 8 sampled random states: the einselected (pointer) basis is position
 
 [Q5] Stern-Gerlach: a spin measurement is a position reading after reversible evolution
   [PASS] Heisenberg solution for H = p^2/2m - Fz sigma_z z: dz/dt = p/m, dp/dt = Fz sigma_z; branch separation z(+1) - z(-1) = Fz t^2 / m
@@ -40,10 +40,11 @@ bp15_pointer_position.sage  (DT-Bayesian-plus: deriving P2)
   [PASS] branch overlap falls to machine precision (< 1e-12 from t = 6 on): the spin record is now in position
   [PASS] Bayes on the position reading z > 0: P = |a|^2 = 0.7 (Born) and posterior = |up><up| (Luders, bp2)
 
-Ontic vs epistemic: the pointer basis is ONTIC (selected by the world's position-
-  dependent couplings, whoever is watching); the reading of a position and the Bayes update
-  on it are EPISTEMIC (the knower's). P2 is now: route 3 makes every coupling a function of
-  position, so position is the einselected pointer, and any other observable is read as
-  position after a reversible (P = 0) coupling, as in Stern-Gerlach.
+Ontic vs epistemic: the pointer states are ONTIC (selected by the world's position-
+  dependent couplings, whoever is watching), and so is a physical reading, one realised
+  readout; its interpretation and the Bayes update on it are EPISTEMIC (the knower's).
+  P2 stays an operational premise, illustrated in these models: for the potential couplings
+  modelled, position is the einselected pointer, and another observable is read as position
+  after a reversible (gamma = 0) coupling, as in Stern-Gerlach.
 
 All checks passed.

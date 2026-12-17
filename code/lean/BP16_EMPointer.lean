@@ -1,5 +1,5 @@
 /-
-  BP16 — Electromagnetism keeps the pointer at position (DT-Bayesian-plus; last edge of P2)
+  BP16 — Electromagnetism keeps the pointer at position (DT-Bayesian-plus; P2 illustrated for dipole couplings)
 
   SOURCE (primary): bp15 (P2 for potential couplings), route 3 / SR-EM (minimal coupling),
   bp13 (decoherence). Companion Sage script: Layer3/Sage/bp16_em_pointer.sage ([G1]–[G4]).

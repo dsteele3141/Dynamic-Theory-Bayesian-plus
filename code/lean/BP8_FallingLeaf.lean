@@ -1,18 +1,18 @@
 /-
-  BP8 — The falling leaf: clockwork as the low-chaos limit of a noisy P ≠ 0 process
+  BP8 — The falling leaf: clockwork as the low-chaos limit of a noisy γ > 0 process
   (DT-Bayesian-plus, classical sector; Interp 25)
 
   SOURCE (primary): Interp 25 (classical determinism as the high-probability limit); routes chart
-  (P = 0 conservative, P ≠ 0 dissipative); Paper A row 3 (kT KL).
+  (route 3, P = 0 with P the pressure); γ = 0 conservative, γ > 0 dissipative; Paper A row 3 (kT KL).
   Companion Sage script: Layer3/Sage/bp8_falling_leaf.sage ([F1]–[F5]).
   Context: Andersen, Pesavento & Wang 2005 (quasi-steady plate model); Callen–Welton, Kubo
   (fluctuation–dissipation); Lorenz 1969 (finite predictability).
 
   Results:
     [F1] fdt_equipartition (D = 2γkT/M² gives ⟨v²⟩ = D M/(2γ) = kT/M), noise_iff_dissipation
-         (2γkT/M² = 0 ↔ γ = 0: P ≠ 0 motion carries noise, P = 0 motion need not).
+         (at fixed T > 0, 2γkT/M² = 0 ↔ γ = 0: γ > 0 motion carries noise, γ = 0 motion need not).
     [F2] gyroscopic_no_work, lift_no_work (the Kirchhoff and circulation terms do no work: the
-         P = 0 skeleton conserves energy), drag_dissipates (drag power ≥ 0).
+         conservative skeleton conserves energy), drag_dissipates (drag power ≥ 0).
     [F4] horizon_log (an error ε growing as ε e^{λt} reaches Δ at t = log(Δ/ε)/λ; cutting ε by a
          factor k > 1 adds only log k / λ: precision buys logarithmic time in the chaotic regime).
   Not in Lean: the plate simulations, Lyapunov exponents, noise ensembles and Kalman tracking (Sage).

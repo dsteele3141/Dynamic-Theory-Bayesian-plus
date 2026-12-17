@@ -1,9 +1,9 @@
 #!/usr/bin/env sage
 # bp16_em_pointer - DT-Bayesian-plus: electromagnetism keeps the pointer at position
-#   (the last edge of premise P2, bp15)
+#   (premise P2, an operational premise, illustrated for dipole couplings; bp15)
 #
-# Source (primary): bp15 (P2 derived for potential couplings f(x)); route 3 / SR-EM (Maxwell and
-#   the Lorentz force on the P = 0 route; minimal coupling p - qA); bp13 (decoherence, coherent
+# Source (primary): bp15 (P2 illustrated for potential couplings f(x)); route 3 / SR-EM (Maxwell and
+#   the Lorentz force on route 3, P = 0 with P the pressure; minimal coupling p - qA); bp13 (decoherence, coherent
 #   states); Interps 4, 26.
 # Context (standard): Goppert-Mayer 1931 gauge transformation (velocity gauge p.A -> length gauge
 #   -q x.E in the long-wavelength limit); Power-Zienau-Woolley multipolar form; gauge invariance
@@ -14,8 +14,9 @@
 #   context        - the above.
 #   identification - charged matter couples through minimal coupling p - qA (SR-EM); the field
 #                    loses energy to an environment through the linear coupling a (x) b^dag.
-#   ansatz         - long wavelength: A uniform over the system (dipole limit; multipole
-#                    corrections are of order (size / wavelength), print).
+#   ansatz         - long wavelength: A(t) spatially uniform over the system (dipole limit;
+#                    multipole corrections are of order (size / wavelength), print); a driven
+#                    anharmonic well (G2) and a photon-loss channel (G3) as model systems.
 #
 # Results:
 #   [G1] Goppert-Mayer, exact symbolic: psi = exp(i q x A(t)/hbar) phi solves the minimal-coupling

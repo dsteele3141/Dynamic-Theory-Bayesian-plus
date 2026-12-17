@@ -1,9 +1,10 @@
 #!/usr/bin/env sage
 # bp19_em_classical_limit - DT-Bayesian-plus, classical sector (Interps 25, 26): classical
-#   electrodynamics as the high-probability limit of a noisy field and a radiating charge
+#   electrodynamics, imported from SR-EM, read deterministically as the high-probability limit of
+#   a noisy field and a radiating charge
 #
-# Source (primary): SR-EM (Maxwell's equations and the Lorentz force recovered on DT's P = 0
-#   route); bp16 (EM couplings are position couplings; coherent states are the field's pointer);
+# Source (primary): SR-EM (Maxwell's equations and the Lorentz force recovered on DT's route 3,
+#   P = 0 with P the pressure; imported here); bp16 (EM couplings are position couplings; coherent states are the field's pointer);
 #   bp11 E1 (Einstein 1909 field fluctuations); bp9 (Onsager-Machlup path cost; least action =
 #   weak-friction limit); bp8 F1 (fluctuation-dissipation); bp12 I1 (zero-point noise).
 # Context (standard): Larmor formula; Abraham-Lorentz radiation reaction, its runaway root and
@@ -14,8 +15,10 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - a radiating charge is a P != 0 process: its dissipative coupling is the
-#                    radiation-reaction force, with the field as environment (route 3).
+#   imported       - Maxwell's equations and the Lorentz force (SR-EM).
+#   identification - a radiating charge is a route-3 system (P = 0) coupled to the field, a
+#                    gamma > 0 process: its dissipative coupling is the radiation-reaction force,
+#                    with the field as environment.
 #   ansatz         - a nonrelativistic charged harmonic oscillator in the dipole limit;
 #                    isotropic radiation of energy density u(w) per unit angular frequency;
 #                    weak damping, so the field noise acts as white near resonance; a uniform
@@ -23,8 +26,8 @@
 #
 # Results:
 #   [M1] FIELD LIMIT. A coherent state has Poisson photon statistics, Var(n) = nbar, so the
-#        relative number fluctuation is nbar^(-1/2); its field quadrature has mean 2 sqrt(nbar)
-#        and variance 1 (vacuum) for every nbar (Fock-space check, nbar = 4, 25, 100): the
+#        relative number fluctuation is nbar^(-1/2); its field quadrature aligned with the
+#        coherent phase has mean 2 sqrt(nbar) and variance 1 (vacuum) for every nbar (Fock-space check, nbar = 4, 25, 100): the
 #        classical field value is the nbar -> oo limit, the EM case of N -> oo. Thermal light
 #        is not sharp mode by mode (relative fluctuation -> 1 as nbar -> oo, Einstein 1909)
 #        and becomes sharp only over many modes, sqrt((1 + 1/nbar)/M).
@@ -49,10 +52,11 @@
 #        since the first-order reduction in B gives x''' = -(w^2+Omega^2) v - Omega w^2 J x). The magnetic force does no work (v.(v x B) = 0), so on the damped
 #        Lorentz path dE/dt = -m Gam |v|^2 exactly: the zero-cost Onsager-Machlup path is the
 #        damped Lorentz-force equation. The conservative Lorentz path (in a well and a uniform
-#        B) pays m Gam Int |v|^2 dt / (4 kT), linear in Gam: deterministic Lorentz motion is
-#        the weak-radiation limit of the most probable path, as in bp9.
+#        B; the run has m = w = 1, qB = 0.7, so Omega/w = 0.7, outside Omega << w: these costs
+#        test the imposed drag only) pays m Gam Int |v|^2 dt / (4 kT), linear in Gam:
+#        deterministic Lorentz motion is the weak-drag limit of the most probable path, as in bp9.
 #   [M5] (print) Scales: electron tau = 6.3e-24 s; optical Q ~ 1/(tau w) ~ 5e7; a 1 mW laser
-#        delivers ~5e9 photons per microsecond (relative fluctuation ~1e-5); a 100 MHz mode at
+#        at 1 um delivers ~5e9 photons per microsecond (relative fluctuation ~1e-5); a 100 MHz mode at
 #        300 K holds ~6e4 thermal photons.
 
 from sage.all import *
@@ -199,7 +203,7 @@ ok("radiation damping without noise drains the oscillator (E < 1e-5): a bath at 
    E_c < 1e-5)
 
 # ---------------------------------------------------------------------------
-print("\n[M4] The most probable path of a radiating charge is the damped Lorentz motion (Langevin model, single drag)")
+print("\n[M4] The most probable path in the imposed-drag Langevin model is the damped Lorentz motion (single drag)")
 v1, v2, v3, B1, B2, B3 = var("v1 v2 v3 B1 B2 B3")
 vv = vector([v1, v2, v3]); BB = vector([B1, B2, B3])
 ok("the magnetic force does no work: v.(v x B) = 0", zero(vv.dot_product(vv.cross_product(BB))))
@@ -250,7 +254,7 @@ n_rf = kB_*300 / (hb_*2*np.pi*1e8)
 print("  electron tau = %.3e s; optical line w = 3.5e15 rad/s: damping %.2e /s, Q = %.1e" % (tau_e, tau_e * w_opt ** 2, 1 / (tau_e * w_opt)))
 print("  1 mW laser at 1 um: %.1e photons per microsecond, relative fluctuation %.1e" % (nph, 1 / np.sqrt(nph)))
 print("  100 MHz mode at 300 K: %.1e thermal photons" % n_rf)
-print("  => everyday fields and charges sit deep in the high-probability limit: Maxwell and Lorentz")
-print("     are recovered as that limit, never needed as deterministic premises.")
+print("  => everyday fields and charges sit deep in the high-probability limit: given Maxwell's")
+print("     equations and the Lorentz force (SR-EM), their deterministic reading is that limit.")
 
 print("\nAll checks passed.")

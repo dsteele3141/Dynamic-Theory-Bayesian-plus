@@ -2,14 +2,14 @@
 bp2_luders_record.sage  (DT-Bayesian-plus, stage S2)
 ======================================================================
 
-[L1] Premeasurement is P = 0 (reversible)
+[L1] Premeasurement is reversible (gamma = 0)
   [PASS] U = P0 (x) I + P1 (x) X is unitary
   [PASS] entropy of system + pointer unchanged by the premeasurement (mixed input)
 
-[L2] The record is P != 0: entropy is produced
+[L2] The record: the environment copy (gamma > 0) raises the entropy of system + pointer
   [PASS] tracing the environment = dephasing the pointer
   pure input, p = (0.028, 0.972): S(S+pointer) 0.0000 -> 0.1279, H(p) = 0.1279, S(env) = 0.1279
-  [PASS] entropy of system + pointer rises from 0 to H(p): the record is written at P != 0
+  [PASS] entropy of system + pointer rises from 0 to H(p): the record is written by the gamma > 0 copy
   [PASS] the environment holds the same H(p) (whole S + pointer + env stays pure)
 
 [L3] Bayes on the record = the Luders rule
@@ -20,14 +20,14 @@ bp2_luders_record.sage  (DT-Bayesian-plus, stage S2)
 
 [L4] The record makes the update irreversible
   fidelity after U^dag: before record 1.000000, after record 0.700182, p0^2 + p1^2 = 0.700182
-  [PASS] before the record (P = 0 only) the premeasurement is undone exactly
-  [PASS] after the record the fidelity is p0^2 + p1^2 < 1: the entropy record cannot be undone at P = 0
+  [PASS] before the record (premeasurement only) it is undone exactly
+  [PASS] after the record the fidelity is p0^2 + p1^2 < 1: U^dag on system + pointer cannot undo it
 
 [L5] Books balance: entropy written = information gained = average KL of the update
   H(p) = 0.476852, I(S:pointer) = 0.476852, average KL(posterior||prior) = 0.476852
   [PASS] mutual information I(S:pointer) = H(p) = entropy written
-  [PASS] = average KL of the Bayesian update of the record (Paper A: price kT KL on average)
-  Landauer: resetting the pointer costs >= kT H(p) = kT x 0.4769 nats (CP6)
+  [PASS] = average KL(delta_k || p) of the Bayesian update of the record (information gained)
+  Landauer (print): isothermal reset of the pointer costs >= kT H(p) = kT x 0.4769 nats (CP6)
 
 [L6] Continuous route: weak measurement is a martingale, giving Luders + Born
   [PASS] Kraus M_pm = sqrt((I pm eps sigma_z)/2): outcome probabilities (1 pm eps z)/2 sum to 1

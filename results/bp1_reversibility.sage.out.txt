@@ -26,11 +26,11 @@ bp1_reversibility.sage  (DT-Bayesian-plus, stage S1)
   [PASS] purity Tr rho(t)^2 = 1 for all t: entropy 0 throughout the motion
   [PASS] a mixed state's spectrum (hence von Neumann entropy) is invariant: reversible
 
-[R5] P != 0: dephasing turns the same motion into an entropy-producing classical one
+[R5] gamma > 0: dephasing turns the same motion into an entropy-producing classical one
   [PASS] dephased state = diag(cos^2(t/2), sin^2(t/2))
   [PASS] its entropy at t = pi/2 is ln 2 (maximum): the classical shadow passes the uniform mixture
   [PASS] entropy > 0 strictly inside (0, pi) (sampled t = pi/6, pi/3, 2pi/3, 5pi/6)
-  => the same continuous motion is entropy-free at P = 0 and writes entropy at P != 0.
+  => the same continuous motion is entropy-free at gamma = 0 and writes entropy at gamma > 0.
 
 [R6] Local tomography selects the complex numbers
   [PASS] complex (f = 2): K(N) = N^2 and K(N M) = K(N) K(M) identically
@@ -40,9 +40,9 @@ bp1_reversibility.sage  (DT-Bayesian-plus, stage S1)
   [PASS] bit state spaces are balls of dimension K(2) - 1 = 2 (real), 3 (complex), 5 (quaternionic)
 
 [R7] DT identification (iii): the imaginary gauge coupling gives a compact phase
-  [PASS] phi = i alpha: |exp(i oint alpha)| = 1 for every real loop integral (U(1), norm-preserving)
-  [PASS] phi = alpha (real): |exp(oint alpha)| = exp(oint alpha) != 1 for oint alpha != 0 (R+, norm not conserved)
-  [PASS] single-valuedness on a loop (oint = 2 pi N) is possible only for the compact phase
+  [PASS] connection i alpha: |exp(i oint alpha)| = 1 for every real loop integral (U(1), norm-preserving)
+  [PASS] real connection alpha: |exp(oint alpha)| = exp(oint alpha) != 1 for oint alpha != 0 (R+, norm not conserved)
+  [PASS] closure at integer winding (oint = 2 pi N) holds only for the compact phase
   => (iii) makes the reversible gauge group U(1): with complex amplitudes, [R6] then makes
      composites locally tomographic automatically, instead of adopting local tomography.
 

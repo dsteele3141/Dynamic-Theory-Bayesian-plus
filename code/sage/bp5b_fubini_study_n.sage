@@ -9,14 +9,15 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - (iii): independent U(1) phase per outcome, outcome probabilities unchanged.
+#   identification - (iii): a U(1) phase per outcome, outcome probabilities unchanged.
+#   assumption     - the phases are independent per outcome (SM Table S2).
 #   assumption     - (a) covariance (as bp5); (b) complex conjugation of the phases is an isometry
 #                    (the real slice is a mirror); (c) SUBSPACE HOMOGENEITY: the reversible maps of
 #                    any two-outcome sub-bit (bp5: the Bloch-sphere isometries, SU(2) on its two
 #                    amplitudes) act on the N-outcome system leaving the other outcomes untouched.
 #
 # Results:
-#   [N1] The real slice (phases fixed) is the Fisher sphere octant (N = 4); phase translations and
+#   [N1] The real slice (phases fixed) is the quarter-Fisher sphere orthant (N = 4); phase translations and
 #        conjugation leave the form g = (1/4) Fisher + G(p)(dphi, dphi), no dp dphi terms.
 #   [N2] Faces: on every two-outcome face G = p_i p_j (dphi_i - dphi_j)^2 (bp5). Identity:
 #        Var_p(dphi) = sum_{i<j} p_i p_j (dphi_i - dphi_j)^2 (N = 3, 4). But faces do NOT fix G:
@@ -56,7 +57,7 @@ print("\n[N1] Real slice and phase symmetries")
 a = list(var("a1 a2 a3 a4", domain="positive"))
 da = list(var("da1 da2 da3 da4", domain="real"))
 fisher4 = sum((2 * a[i] * da[i]) ** 2 / a[i] ** 2 for i in range(4)) / 4
-ok("N = 4: (1/4) sum dp^2/p = sum da^2 (a = sqrt p): the real slice is the unit-sphere octant",
+ok("N = 4: (1/4) sum dp^2/p = sum da^2 (a = sqrt p): the real slice is the unit-sphere orthant",
    zero(fisher4 - sum(d_ ** 2 for d_ in da)))
 dp, dph, gx = var("dp dph gx")
 cross = gx * dp * dph

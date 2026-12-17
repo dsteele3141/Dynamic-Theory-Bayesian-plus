@@ -5,9 +5,9 @@ bp20_relativistic_noise.sage  (DT-Bayesian-plus: special relativity and the nois
 [R1] Juttner equilibrium: relativistic thermal noise, Newtonian at low temperature
   [PASS] every speed is below c: c^2 - v^2 = m^2 c^6 / E^2 > 0 exactly
   [PASS] v = dE/dp (the group velocity)
-  z = mc^2/kT =   0.5: Z = 312.8560879553 (Bessel 312.8560879553), <E> = 6.2193908411 (m c^2 K1/K2 + 3kT = 6.2193908411)
-  z = mc^2/kT =   1.0: Z = 55.5027693960 (Bessel 55.5027693960), <E> = 3.3704411746 (m c^2 K1/K2 + 3kT = 3.3704411746)
-  z = mc^2/kT =  10.0: Z = 0.5953761025 (Bessel 0.5953761025), <E> = 1.1669889403 (m c^2 K1/K2 + 3kT = 1.1669889403)
+  z = mc^2/kT =   0.5: Z_shifted = 312.8560879553 (Bessel 312.8560879553), <E> = 6.2193908411 (m c^2 K1/K2 + 3kT = 6.2193908411)
+  z = mc^2/kT =   1.0: Z_shifted = 55.5027693960 (Bessel 55.5027693960), <E> = 3.3704411746 (m c^2 K1/K2 + 3kT = 3.3704411746)
+  z = mc^2/kT =  10.0: Z_shifted = 0.5953761025 (Bessel 0.5953761025), <E> = 1.1669889403 (m c^2 K1/K2 + 3kT = 1.1669889403)
   [PASS] 3D Juttner: normalisation 4 pi m^2 c kT K2(z) and <E> = m c^2 K1/K2 + 3kT (quadrature, to 1e-8)
   kT = 1e-3 mc^2: (<E> - mc^2)/kT = 1.50187, <v^2>/(kT/m) = 2.99252;  kT = 100 mc^2: <E>/kT = 3.00005
   [PASS] Newtonian limit kT << mc^2: kinetic energy -> 3kT/2 and <v^2> -> 3kT/m (Maxwell-Boltzmann, to 0.5%)
@@ -41,6 +41,7 @@ bp20_relativistic_noise.sage  (DT-Bayesian-plus: special relativity and the nois
   electron, solar core 1.5e7 K   kT/mc^2 = 2.5e-03
   proton, 1e9 K                  kT/mc^2 = 9.2e-05
   => everyday thermal noise is deep in the Newtonian limit; special relativity bounds the noise
-     (speeds < c, causal paths) and the low-velocity condition recovers Newtonian mechanics.
+     (speeds < c, causal paths) and the low-velocity condition recovers Newtonian mechanics
+     (R5 integrates the deterministic equations; the stochastic version of the limit is formal here).
 
 All checks passed.

@@ -1,7 +1,7 @@
 #!/usr/bin/env sage
 # bp3_belavkin_kalman - DT-Bayesian-plus stage S3: the knower as a quantum filter
 #
-# Source (primary): gateway 5 of the routes chart (Schrodinger QM on the P = 0 route;
+# Source (primary): gateway 5 of the routes chart (Schrodinger QM on route 3, P = 0;
 #   gateway_london_quantisation.sage [C1]); interpretations register Interps 26 and 28
 #   (01_Three_Layers_and_Routes/05_interpretations); Paper A row 3 (F - F_eq = kT KL);
 #   cp6_landauer_demon (Landauer, Sagawa-Ueda); Paper B (Kalman homeostat, k2 = sqrt(q_d/r)).
@@ -14,8 +14,9 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - none new. The reading "Hamiltonian evolution = P = 0 predict step,
-#                    measurement = P != 0 record" is Interp 26's, used only in comments.
+#   identification - none new. The reading "Hamiltonian evolution = reversible (gamma = 0) predict
+#                    step, measurement = record formed by a coupling" is Interp 26's, comments only.
+#                    D = D_ba + q: back-action 2 kap hbar^2 plus an added momentum variance rate q.
 #   ansatz         - Gaussian initial state (the Kalman-Bucy setting); no other.
 #
 # Results:
@@ -34,15 +35,16 @@
 #        Hamiltonian predict step is area-preserving, tr A = 0). Exact solution
 #        det P - r D = (det P(0) - r D) exp(-Int Vx dt / r), so when Int Vx dt = oo (oscillator,
 #        free particle; not under squeezing, where a discrepancy survives) det P -> r D =
-#        hbar^2/(4 eta) + q r >= hbar^2/4. Classical Bayes (hbar = 0, q = 0) allows det P -> 0;
-#        the quantum filter stops at the uncertainty principle, enforced by back-action.
+#        hbar^2/(4 eta) + q r >= hbar^2/4 (equality for eta = 1, q = 0). Classical Bayes
+#        (hbar = 0, q = 0) allows det P -> 0; the quantum filter is bounded by r D >= hbar^2/4,
+#        enforced by back-action, and reaches it when Int Vx dt diverges.
 #   [K5] Classical limit: the random-walk Riccati P' = q - P^2/r has the unique positive,
 #        stable fixed point P = sqrt(q r), gain sqrt(q/r) = Paper B's k2. Standard quantum
 #        limit: imprecision x back-action = hbar^2/(4 eta) >= hbar^2/4, and the free-mass
 #        added noise is minimised at hbar/(m Omega^2 sqrt(eta)).
 #   [K6] Information books balance: at the fixed point Duncan's information rate Vx/(2r)
-#        equals the entropy the noise injects into the belief, Vx D/(2 det P); erasing the
-#        record costs >= kT ln 2 per bit (Landauer, CP6) = kT x nats (Paper A row 3).
+#        equals the entropy the noise injects into the belief, Vx D/(2 det P); if each nat is
+#        recorded and erased, the minimum power is kT x rate (Landauer, CP6).
 
 from sage.all import *
 import numpy as np
@@ -296,9 +298,9 @@ print("  squeezing H = -a(xp+px)/2, a = 1, initial det P = 2.25: Int Vx dt is fi
 ok("counterexample: under squeezing Int Vx dt < oo and det P stays above r D (%.4f -> %.4f > 0.25): "
    "convergence needs Int Vx dt = oo (true for the oscillator and free particle)" % (det_num, det_inf),
    abs(det_num - det_pred) < 1e-6 and det_inf > 0.5)
-print("  => the Hamiltonian (P = 0, reversible) predict step never changes the belief's phase-space")
-print("     area; only noise and data do. Data shrink it; back-action refills it; they balance at")
-print("     the uncertainty principle. The floor is a dynamical fact of the filter, not a postulate.")
+print("  => the Hamiltonian (reversible, gamma = 0) predict step never changes the belief's phase-space")
+print("     area; only noise and data do. Data shrink it; back-action refills it; when Int Vx dt")
+print("     diverges they balance at r D >= hbar^2/4, the uncertainty bound, reached dynamically.")
 
 # ---------------------------------------------------------------------------
 print("\n[K5] Classical limit (Paper B) and the standard quantum limit")

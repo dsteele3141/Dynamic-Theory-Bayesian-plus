@@ -32,7 +32,7 @@ cp28_laplace_demon.sage  (classic problem 28)
   q = 0.50, r = 1.00: discrete Kalman steady P = 0.70708, sqrt(q r) = 0.70711
   q = 2.00, r = 0.05: discrete Kalman steady P = 0.31613, sqrt(q r) = 0.31623
   [PASS] discrete Kalman filters (dt = 1e-4) converge to sqrt(q r) within 1 percent
-  so the demon's Landauer power is >= kT ln2 x rate = kT ln2 x q/(2P ln2) = kT q/(2P) per
+  so, if each bit is erased, the demon's minimum Landauer power is kT ln2 x rate = kT q/(2P) per
   tracked degree of freedom: with ontic noise q > 0 (FDT, bp8; hbar w/2 at T = 0, bp12),
   zero error costs infinite power.
 
@@ -47,7 +47,7 @@ cp28_laplace_demon.sage  (classic problem 28)
 Finding: no physical demon is Laplace's demon. Ontic noise caps the horizon whatever the
   demon's memory (D1); beyond it micro knowledge has no predictive value and the macro laws
   are what remain (D2, bp17); tracking instead of predicting costs information at a rate
-  inversely proportional to the error (D3), priced by Landauer. Ontic: the noise and the
+  inversely proportional to the error (D3), with Landauer's minimum cost at erasure. Ontic: the noise and the
   horizon. Epistemic: the demon's knowledge, its Bayes filter and its budget.
 
 All checks passed.

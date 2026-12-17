@@ -19,7 +19,7 @@ bp18_homeostat_worked.sage  (DT-Bayesian-plus: bp3 <-> Paper B homeostat)
 
 [H3] A deterministic belief about the load leaves an offset
   [PASS] q_d > 0 (k2 != 0): the steady state is x = 0 and d_hat = d (exact rejection)
-  [PASS] q_d -> 0 (k2 = 0, d_hat stuck at 0): offset x = d (a+l+k1)/(a(a+l+k1) + l k1) != 0
+  [PASS] q_d = 0, estimate frozen (k2 = 0, d_hat stuck at 0): offset x = d (a+l+k1)/(a(a+l+k1) + l k1) != 0
   step load d = 1, t = 60: x = -1.40e-14 with q_d = 0.05; x = 1.6505 with q_d = 0 (predicted 1.6505)
   [PASS] simulation: offset -> 0 with the volatile belief, -> the predicted value with the deterministic one
   q_d = 1e-6: x(60) = 0.933, x(3000) = 9.21e-12: rejection is slower but still exact as t -> oo
@@ -36,9 +36,11 @@ bp18_homeostat_worked.sage  (DT-Bayesian-plus: bp3 <-> Paper B homeostat)
   [PASS] P22 x rate = q_d + P12 q_x/(2r) - a k1 P12/2 (exact)
   [PASS] a = q_x = 0: P22 x rate = q_d exactly (cp28's P x rate = q/2, for a load behind an integrator)
   Paper B loop: P22 = 0.0525, rate = 1.074 nats per unit time, product 0.0564 vs q_d = 0.05
-  [PASS] finer senses (r -> 0): load error P22 -> 0 while the rate -> oo, so the Landauer power kT q_d / P22 diverges
+  (print) with q_x = 0.01 > 0 the load error keeps a floor as r -> 0: P22 -> sqrt(q_d q_x) = 0.02236
+  [PASS] a = q_x = 0, finer senses (r -> 0): load error P22 -> 0 while the rate -> oo, so the minimum Landauer power kT q_d / P22 (if each nat is erased) diverges
   ontic: the load volatility q_d (noise in the body and its world); epistemic: the estimate
-  and its error P22; the record is written at rate k1/2 and costs >= kT per nat (CP6).
+  and its error P22; information arrives at rate k1/2, and if each nat is erased the reset
+  costs >= kT per nat (CP6).
 
 [H6] Worked case: glucose and the beta-cell mass (Topp et al. 2000, Table 1)
   [PASS] beta-cell growth rate phi(G) = -d0 + r1 G - r2 G^2 vanishes at G* = 100 and 250, independent of S_I (the integrator's set point)
@@ -48,10 +50,11 @@ bp18_homeostat_worked.sage  (DT-Bayesian-plus: bp3 <-> Paper B homeostat)
   [PASS] integral gain lambda_B = phi'(100)|dG/d ln beta| = 0.0142 /day (Paper B V3)
   full Topp model, S_I halved at t = 0: peak G = 132.6, G(2000 d) = 100.000 mg/dl
   [PASS] full model: glucose rises towards the fixed-mass value, then the mass integrates it back to 100
-  Bayesian-plus reading (V3, print): k_i = k2 = sqrt(q_d/r) for this fast plant, so the believed
+  Bayesian-plus reading (V3, print, conjectural: needs a dimensional map from estimator to
+  physiology): k_i = k2 = sqrt(q_d/r) for this fast plant, so the believed
   drift time of insulin resistance is sqrt(r/q_d) = 1/lambda_B = 70 days; the loop takes in about
   lambda_B/2 = 0.0071 nats/day = 0.0103 bit/day about its load (Duncan, scalar random walk), whose
-  Landauer price kT ln 2 per bit is negligible beside the metabolic cost of the cells: the
+  minimum Landauer cost kT ln 2 per erased bit is negligible beside the metabolic cost of the cells: the
   information bound is a floor, not the budget.
 
 Ontic vs epistemic: the load and its volatility, the noise in the senses and the glucose

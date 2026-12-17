@@ -1,8 +1,9 @@
 #!/usr/bin/env sage
 # bp7_hamilton_killing - DT-Bayesian-plus stage S6b: linearity of the Schrodinger equation from
-#   P = 0 mechanics + DT's second law (via Caticha's Hamilton-Killing theorem)
+#   reversible route-3 mechanics + DT's second law (via Caticha's Hamilton-Killing theorem), given
+#   (iii), the Fubini-Study metric and the contraction premise
 #
-# Source (primary): route 3 (P = 0 mechanics; Hamilton-Jacobi ensemble form); gateway 5 quantum
+# Source (primary): route 3 (P = 0, P the pressure; Hamilton-Jacobi ensemble form); gateway 5 quantum
 #   condition and identification (iii) (phase = action / hbar, London); bp6 [C1] + bp5 [F6] (the
 #   second law makes every reversible map an isometry of the information metric); bp5b/bp6 (that
 #   metric on states is Fubini-Study).
@@ -13,12 +14,16 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - phase phi = S / hbar (London; (iii)); P = 0 <=> Hamiltonian (symplectic) flow;
-#                    second law <=> distinguishability never increases (Paper A kT KL; bp6).
-#   assumption     - polynomial Hamiltonian functions (degree <= 4) in the flat-embedding check.
+#   identification - phase phi = S / hbar (London; (iii)); isolated route-3 motion (gamma = 0) is a
+#                    Hamiltonian (symplectic) flow, (rho, phi) canonically conjugate.
+#   DT law         - the second law.
+#   assumption     - the second law read as contraction of distinguishability for every pair of
+#                    states under admissible maps (SM Table S2; bp6); the representation starts
+#                    from psi' = -i H psi (P1b); polynomial Hamiltonian functions (degree <= 4) in
+#                    the flat-embedding check (N = 2, 3; the general step is Caticha's theorem).
 #
 # Results:
-#   [S1] SYMPLECTIC from P = 0 mechanics: for a two-site Hamiltonian, Schrodinger dynamics in
+#   [S1] SYMPLECTIC from isolated route-3 mechanics: for a two-site Hamiltonian, Schrodinger dynamics in
 #        psi = sqrt(rho) e^(i phi) is exactly Hamilton's equations rho' = dH/dphi, phi' = -dH/drho:
 #        rho and phi = S/hbar are canonically conjugate, as rho and S are in Hamilton-Jacobi
 #        ensemble mechanics.
@@ -61,7 +66,7 @@ print("bp7_hamilton_killing.sage  (DT-Bayesian-plus, stage S6b: linearity)")
 print("=" * 70)
 
 # ---------------------------------------------------------------------------
-print("\n[S1] Symplectic structure from P = 0 mechanics: (rho, phi = S/hbar) are conjugate")
+print("\n[S1] Symplectic structure from isolated route-3 mechanics: (rho, phi = S/hbar) are conjugate")
 r1, r2, f1, f2, E1, E2, tt = var("r1 r2 f1 f2 E1 E2 tt", domain="real")
 for s_ in (r1, r2):
     assume(s_ > 0)
@@ -75,7 +80,7 @@ ok("rho_i' = +dH/dphi_i (both sites)", all(zero(rhodot[i] - diff(Hrf, [f1, f2][i
 ok("phi_i' = -dH/drho_i (both sites)", all(zero(phidot[i] + diff(Hrf, [r1, r2][i])) for i in range(2)))
 print("  => Schrodinger = Hamilton's equations with conjugate pair (rho, phi); in Hamilton-Jacobi")
 print("     ensemble mechanics (rho, S) are conjugate, so phi = S/hbar (London, (iii)) carries the")
-print("     P = 0 symplectic structure into the state space.")
+print("     symplectic structure of isolated route-3 motion into the state space.")
 
 # ---------------------------------------------------------------------------
 print("\n[S2] Killing from the second law")
@@ -173,7 +178,7 @@ Kh = matrix(SR, [[2, 1 - I], [1 + I, -1]])
 psv = vector(SR, [xx0 + I * yy0, xx1 + I * yy1])
 fK = (psv.conjugate() * Kh * psv).expand()
 flow = [diff(fK, yy0) - I * diff(fK, xx0), diff(fK, yy1) - I * diff(fK, xx1)]     # x' + i y'
-ok("f = psi^dag K psi gives psi' = -2 i K psi: a LINEAR Schrodinger flow (hbar = 1/2 units)",
+ok("f = psi^dag K psi gives psi' = -2 i K psi: a LINEAR Schrodinger flow (hbar = 1/2 units here, vs hbar = 1 in S1; generator rescaled by 2)",
    all(zero(flow[i] - (-2 * I * (Kh * psv)[i])) for i in range(2)))
 
 # ---------------------------------------------------------------------------

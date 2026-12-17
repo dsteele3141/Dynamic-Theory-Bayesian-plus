@@ -1,5 +1,6 @@
 /-
-  BP9 — Least action = most probable (DT-Bayesian-plus, classical sector; Interp 25)
+  BP9 — The damped path is most probable; least action its weak-friction limit (DT-Bayesian-plus,
+  classical sector; Interp 25)
 
   SOURCE (primary): Interp 25 (classical determinism as the high-probability limit); Paper A row 3
   (F − F_eq = kT·KL); bp8 [F1] (fluctuation–dissipation).

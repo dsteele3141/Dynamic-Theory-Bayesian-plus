@@ -2,16 +2,16 @@
 bp8_falling_leaf.sage  (DT-Bayesian-plus, classical sector, Interp 25)
 ======================================================================
 
-[F1] Fluctuation-dissipation: the P dial forces noise
+[F1] Fluctuation-dissipation: the coupling gamma forces noise
   [PASS] stationary <v^2> = D M / (2 gam)
   [PASS] equipartition <v^2> = kT/M forces D = 2 gam kT / M^2 (Einstein relation)
-  [PASS] D(gamma) = 0 iff gamma = 0: P = 0 motion may be noiseless, P != 0 motion cannot
+  [PASS] at fixed T > 0, D(gamma) = 0 iff gamma = 0: uncoupled motion may be noiseless, gamma > 0 motion cannot
 
 [F2] Energy budget of the falling plate (APW eqs 6.1-6.7)
   [PASS] dE/dt = -(drag power) - (torque power) + l_tau Gamma_T |V| w exactly
-  [PASS] P = 0 skeleton (Kirchhoff + lift, no drag, l_tau = 0) conserves energy: dE/dt = 0
+  [PASS] conservative skeleton (Kirchhoff + lift, no drag, l_tau = 0) conserves energy: dE/dt = 0
   [PASS] dissipation >= 0: drag power = (CD0 u^2 + CD90 v^2)|V|/2, torque power = CD90 |w| w^2 / 64
-  => the leaf's P != 0 part is its drag: every fall writes entropy into the wake, and by [F1]
+  => the leaf's gamma > 0 part is its drag: every fall writes entropy into the wake, and by [F1]
      that coupling also kicks the leaf with thermal noise.
 
 [F3] Lyapunov exponents (Benettin renormalisation, T = 600 after a transient of 100)
@@ -42,7 +42,7 @@ bp8_falling_leaf.sage  (DT-Bayesian-plus, classical sector, Interp 25)
   [PASS] the forecast narrows monotonically as the leaf descends (Bayesian updating on each frame)
   [PASS] 80% of the way down it is still > 1 width wide (finite horizon)
   [PASS] 2 widths above the ground it has collapsed to < 0.05 widths around the truth
-  [PASS] calibrated: |mean - truth| < 3 sigma at every checkpoint
+  [PASS] in this one descent |mean - truth| < 3 sigma at every checkpoint (not a coverage test)
   => the landing point is a posterior that sharpens only as the event approaches: point
      prediction is a limit reached when the remaining time is short against 1/lambda.
 

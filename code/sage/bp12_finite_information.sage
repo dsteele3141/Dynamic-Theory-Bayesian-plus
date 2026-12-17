@@ -2,8 +2,8 @@
 # bp12_finite_information - DT-Bayesian-plus (Interps 25, 26): why the randomness is irreducible for
 #   any physical observer and any finite-information description
 #
-# Source (primary): Interps 25, 26; bp8 [F1] (FDT noise wherever P != 0); bp9-bp11 (deterministic
-#   window ln N / (2 lambda); N = S in gravity); classical_thermodynamics_recovery [E] (the third law
+# Source (primary): Interps 25, 26; bp8 [F1] (FDT noise wherever gamma > 0); bp9-bp11 (deterministic
+#   window ln N / (2 lambda); Hawking quanta proportional to S); classical_thermodynamics_recovery [E] (the third law
 #   needs quantum statistics); DT-BHE (S_BH = A/4).
 # Context (standard): Nernst 1912 (unattainability); Callen & Welton 1951 (quantum FDT, zero-point
 #   term); Bekenstein, PRD 23, 287 (1981) (entropy bound); Bell 1964, CHSH 1969, Tsirelson 1980;
@@ -25,9 +25,11 @@
 #        drifts by n 2^-I, so its window is 2^I steps: finite information => finite window, chaotic
 #        (~ I) or integrable (~ 2^I).
 #   [I3] Bekenstein: I_max = 2 pi R E / (hbar c ln 2) bits; for a black hole (R = 2GM/c^2, E = Mc^2)
-#        it equals S_BH/k exactly (in nats): bp11's N = S is the information ceiling.
-#   [I4] Bell: all 16 local deterministic strategies give |CHSH| <= 2 (exact enumeration); the singlet
-#        reaches 2 sqrt 2: a deterministic layer under quantum outcomes must be non-local.
+#        it equals S_BH/k exactly (in nats), the ceiling to which bp11's Hawking count is proportional.
+#   [I4] Bell: with measurement settings chosen independently of the strategy (setting independence,
+#        no superdeterminism), all 16 local deterministic strategies give |CHSH| <= 2 (exact
+#        enumeration); the singlet reaches 2 sqrt 2: a deterministic layer under quantum outcomes
+#        must be non-local or violate setting independence.
 
 from sage.all import *
 import numpy as np
@@ -132,7 +134,7 @@ print("  observable universe: ~1e122 bits: every chaotic subsystem has a finite 
 ''', globals())
 
 # ---------------------------------------------------------------------------
-print("\n[I4] Bell/CHSH: a deterministic layer under quantum outcomes must be non-local")
+print("\n[I4] Bell/CHSH (setting independence): a deterministic layer under quantum outcomes must be non-local")
 best = max(abs(a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1)
            for a0, a1, b0, b1 in itertools.product([-1, 1], repeat=4))
 ok("all 16 local deterministic strategies: max |CHSH| = 2 (exact enumeration)", best == 2)
@@ -148,6 +150,7 @@ print("     substrate must be non-local (Bohm) or 'superdeterministic', and with
 print("     need more information than any region can hold.")
 
 print("\n  => Irreducible for every physical observer (third law + FDT) and for every finite-information")
-print("     description (Bekenstein + chaos); only an untestable non-local, infinite-information layer")
-print("     remains logically open.")
+print("     description (Bekenstein + chaos), unless the world hides non-local variables (CHSH excludes")
+print("     only local ones) or dynamics indistinguishable from noise (a fluctuation spectrum alone")
+print("     cannot tell ontic noise from unresolved dynamics): two loopholes, neither needed here.")
 print("\nAll checks passed.")

@@ -1,7 +1,7 @@
 /-
   BP3 — The knower as a quantum filter (DT-Bayesian-plus, stage S3)
 
-  SOURCE (primary): gateway 5 (Schrödinger QM on the P = 0 route); interpretations register
+  SOURCE (primary): gateway 5 (Schrödinger QM on route 3, P = 0); interpretations register
   Interps 26 and 28; Paper A row 3 (F − F_eq = kT KL); CP6 (Landauer); Paper B (k₂ = √(q_d/r)).
   Companion Sage script: Layer3/Sage/bp3_belavkin_kalman.sage ([K1]–[K6]).
   Context: Belavkin 1980/1992; Jacobs–Steck 2006; Doherty–Jacobs 1999; Kalman–Bucy 1961;

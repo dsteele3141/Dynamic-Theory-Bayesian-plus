@@ -2,9 +2,10 @@
 # bp13_decoherence_model - DT-Bayesian-plus: an explicit decoherence model with environment
 #   entropy production (open item from Interps 4 and 26)
 #
-# Source (primary): routes chart (P = 0 reversible, P != 0 entropy-producing; Interps 2, 4, 26);
-#   bp2_luders_record (the record as a minimal copy; Bayes on it = Luders); bp8 (FDT noise ties
-#   every P != 0 coupling to a fluctuation); bp9 (deterministic window ln N / 2 lambda); bp12
+# Source (primary): routes chart (route 3, P = 0 with P the pressure); gamma = 0 reversible, gamma > 0
+#   dissipative (Interps 2, 4, 26; the P -> gamma correction of 2026-12-17); bp2_luders_record (the
+#   record as a minimal copy; Bayes on it = Luders); bp8 (FDT noise ties every gamma > 0 coupling
+#   to a fluctuation); bp9 (deterministic window ln N / 2 lambda); bp12
 #   (zero-point floor hbar w/2 coth(hbar w/2kT)); Paper A row 3 (kT KL).
 # Context (standard): pure-dephasing (QND) models, spin bath (Zurek 1982; Cucchietti-Paz-Zurek
 #   2005) and spin-boson (Breuer-Petruccione 2002, sec. 4.2); entropy production as mutual
@@ -14,11 +15,15 @@
 #
 # Inputs:
 #   context        - the above.
-#   identification - P = 0 <=> unitary evolution of system + environment; P != 0 <=> entropy
-#                    produced in the coarse-grained (system, environment-marginal) description;
-#                    the environment begins at equilibrium (Gibbs state at beta).
-#   ansatz         - the coupling is QND (commutes with the pointer observable sigma_z): the
-#                    pointer basis is GIVEN by the coupling here; why it is position is P2 (bp14).
+#   identification - the system-environment coupling (gamma > 0) is implemented by a unitary on the
+#                    composite; tracing out the environment, the system's entropy rises and Sigma
+#                    is the entropy produced in the coarse-grained (system, environment-marginal)
+#                    description.
+#   ansatz         - the environment begins in its Gibbs state at beta, uncorrelated with the system
+#                    (factorised start) (SM Table S2); the coupling is QND (commutes with the
+#                    pointer observable sigma_z): the pointer basis is GIVEN by the coupling here;
+#                    why it is position is P2 (bp15-bp16). Gamma conventions: E5's drift uses
+#                    d<p^2>/dt = -4 gamma <p^2> + 2D (a factor 2 relative to bp8/bp9).
 #
 # Results:
 #   [E1] Exact dephasing: for H = sigma_z (x) sum g_k sigma_x^k (full 2^(N+1) Hamiltonian, N = 8),
@@ -27,19 +32,23 @@
 #   [E2] Pointer states write nothing: eigenstates of sigma_z stay pure for all t; a generic pure
 #        state ends with entropy H(p_z); the sigma_x eigenstates produce the maximum ln 2.
 #   [E3] Environment entropy production (thermal spin bath, ELB 2010): Sigma = Delta S_S +
-#        beta Delta E_E = I(S:E) + D(rho_E || rho_E^eq) >= 0 exactly at every t; the record
-#        (I) and the environment's departure from equilibrium (D) are both P != 0.
-#   [E4] FDT sets the rate: for one bosonic mode the exact coherence factor is
-#        exp(-(4 g^2/w^2)(1 - cos wt) coth(beta w/2)) -- the coth is bp12's FDT factor;
+#        beta Delta E_E = I(S:E) + D(rho_E || rho_E^eq) >= 0 exactly at every t (dimensionless,
+#        from a factorised start with a Gibbs bath): I is the system-environment mutual
+#        information, D the environment's relative entropy to equilibrium; both need gamma > 0.
+#        Sigma is cumulative and need not grow.
+#   [E4] FDT sets the rate (hbar = 1): for one bosonic mode the exact coherence factor is
+#        exp(-(4 g^2/w^2)(1 - cos wt) coth(beta w/2)) -- the coth is bp12's FDT factor; it returns
+#        to full contrast at 2 pi/w for every g;
 #        ohmic high T gives Gamma = pi eta kT t (linear: rate ~ friction x temperature); at T = 0
 #        Gamma = (eta/2) ln(1 + wc^2 t^2) still grows (zero-point floor decoheres).
 #   [E5] Caldeira-Leggett: the same D = 2 m gamma kT that gives equipartition <p^2> = m kT
 #        (FDT, Einstein relation) decays rho(x, x') at rate D (x - x')^2 / hbar^2; decoherence
 #        outruns relaxation by (dx / lambda_th)^2 (print: 1e40 for a gram at 1 cm).
-#   [E6] Irreversibility is a large-N limit: the long-time average of |r|^2 is 2^-N (slope -ln 2):
+#   [E6] Irreversibility is a large-N limit: with N bath spins the long-time average of |r|^2 is
+#        2^-N (slope -ln 2):
 #        recoherence is exponentially rare, like bp9's window and the fluctuation theorem.
-#   [E7] Redundant records (quantum Darwinism): perfect copies give I(S:F) = H(p) for every
-#        fragment f < N and 2 H(p) for f = N; partial copies plateau at H(p); Bayes on one
+#   [E7] Redundant records (quantum Darwinism): perfect copies already give orthogonal branches
+#        after one copy, so I(S:F) = H(p) for every fragment f < N and 2 H(p) for f = N; partial copies plateau at H(p); Bayes on one
 #        environment spin gives the Luders state (bp2). Every reader agrees on the outcome;
 #        which outcome is written is not decided here.
 
@@ -228,10 +237,10 @@ E3_Stot = abs(ent(rho) - (SS0 + SE0))
 print("     t     dS_S   beta dE_E   I(S:E)   D(E||eq)   Sigma")
 for row in E3_rows[::6]:
     print("  %5.2f  %7.4f  %8.4f  %8.4f  %8.4f  %8.4f" % row)
-ok("total S+E entropy is constant (P = 0 at the fine-grained level); dev %.1e" % E3_Stot, E3_Stot < 1e-9)
+ok("total S+E entropy is constant (unitary at the fine-grained level); dev %.1e" % E3_Stot, E3_Stot < 1e-9)
 ok("ELB identity Sigma = Delta S_S + beta Delta E_E = I(S:E) + D(rho_E||rho_E^eq) at every t "
    "(max dev %.1e)" % E3_idmax, E3_idmax < 1e-9)
-ok("Sigma, I(S:E), D all >= 0: decoherence is entropy production (second law, P != 0)",
+ok("Sigma, I(S:E), D all >= 0: decoherence from a Gibbs start produces entropy (gamma > 0)",
    E3_min > -1e-10)
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 /-
-  BP2 — The Lüders rule as Bayesian conditioning on a P ≠ 0 record (DT-Bayesian-plus, stage S2)
+  BP2 — The Lüders rule as Bayesian conditioning on a record formed by a γ > 0 coupling (DT-Bayesian-plus, stage S2)
 
-  SOURCE (primary): routes chart (P = 0 reversible, P ≠ 0 entropy-producing; Interps 2, 4, 26);
+  SOURCE (primary): routes chart (route 3, P = 0 with P the pressure); γ = 0 reversible, γ > 0 dissipative (Interps 2, 4, 26);
   Paper A row 3 (kT KL); CP6 (Landauer); bp3 (continuous measurement).
   Companion Sage script: Layer3/Sage/bp2_luders_record.sage ([L1]–[L6]).
   Context: Lüders 1951; Zurek (environmental copying); weak measurement (Jacobs–Steck 2006).

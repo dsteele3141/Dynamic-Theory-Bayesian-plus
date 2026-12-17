@@ -11,7 +11,8 @@
   Results:
     [F1] fisher_bit (d/dθ of the bit's mean e^θ/(1+e^θ) is p(1 − p): the Fisher information is
          the Hessian of log Z).
-    [F2] sqrt_map ((2a da)²/a² = 4 da²: the Fisher metric is flat in amplitudes).
+    [F2] sqrt_map ((2a da)²/a² = 4 da²: a quarter of the Fisher metric is the flat ambient metric in
+         amplitudes, inducing the round metric on the sphere Σ a² = 1).
     [F3] fs_split_bit (⟨dψ|dψ⟩ − |⟨ψ|dψ⟩|² = Σ da² + a₀²a₁²(dφ₀ − dφ₁)² under normalisation).
     [F4] meridian_deriv, meridian_deriv2 (f = sin(2s)/2 has f' = cos 2s, f'' = −4f),
          meridian_ends (f 0 = 0, f'(0) = 1, f(π/2) = 0), closure_K (√K·π/2 = π ⇒ K = 4),

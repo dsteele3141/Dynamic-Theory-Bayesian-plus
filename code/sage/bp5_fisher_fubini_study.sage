@@ -15,7 +15,8 @@
 # Inputs:
 #   context        - the above.
 #   identification - (iii) imaginary gauge coupling: a compact U(1) phase per outcome that leaves
-#                    the outcome probabilities unchanged.
+#                    the outcome probabilities unchanged (the independence of the phases per
+#                    outcome is an assumption, SM Table S2).
 #   assumption     - (a) reversible maps preserve outcome probabilities under relabelling
 #                    (p(Uchi|Upsi) = p(chi|psi)); (b) the pure states of a bit form a smooth
 #                    surface on which the reversible group acts transitively by isometries
@@ -111,12 +112,12 @@ for s_ in (a0, a1, a2):
 A = [a0, a1, a2]
 dA = [da0, da1, da2]
 fisher_p = sum((2 * A[i] * dA[i]) ** 2 / A[i] ** 2 for i in range(3)) / 4   # (1/4) sum dp^2/p, p = a^2
-ok("(1/4) sum dp^2/p = sum da^2 with a = sqrt p (n = 3): flat metric on the unit sphere sum a^2 = 1",
+ok("(1/4) sum dp^2/p = sum da^2 with a = sqrt p (n = 3): the flat ambient metric, inducing the round metric on sum a^2 = 1",
    zero(fisher_p - sum(d_ ** 2 for d_ in dA)))
 pp = var("pp")
 assume(pp > 0); assume(pp < 1)
 L = integrate(1 / (2 * sqrt(pp * (1 - pp))), pp, 0, 1)
-ok("bit: Fisher distance between the two outcomes = int_0^1 dp/(2 sqrt(p(1-p))) = pi/2",
+ok("bit: quarter-Fisher distance between the two outcomes = int_0^1 dp/(2 sqrt(p(1-p))) = pi/2",
    zero(L - pi / 2))
 s_of_p = arccos(sqrt(pp))
 ok("arc length from outcome 0: s = arccos sqrt(p0) has |ds/dp| = 1/(2 sqrt(p(1-p))), so p0 = cos^2 s",
@@ -166,7 +167,7 @@ assume(K > 0)
 sol = desolve(diff(f, s, 2) + K * f == 0, f, ics=[0, 0, 1], ivar=s)
 ok("homogeneous (K const > 0), smooth pole (f(0) = 0, f'(0) = 1): f = sin(sqrt(K) s)/sqrt(K)",
    zero(sol - sin(sqrt(K) * s) / sqrt(K)))
-ok("closing at the other outcome, first zero at the Fisher length pi/2: sqrt(K) pi/2 = pi => K = 4",
+ok("closing at the other outcome, first zero at the quarter-Fisher length pi/2: sqrt(K) pi/2 = pi => K = 4",
    solve(sqrt(K) * pi / 2 == pi, K) == [K == 4])
 ok("with K = 4 the surface is f = sin(2s)/2 = (1/2) sin theta (s = theta/2): exactly [F3]'s Bloch sphere",
    zero(sol.subs({K: 4}) - sin(2 * s) / 2))

@@ -1,5 +1,3 @@
-<string>:31: RuntimeWarning: invalid value encountered in divide
-<string>:46: RuntimeWarning: invalid value encountered in divide
 ======================================================================
 bp17_predictive_closure.sage  (DT-Bayesian-plus: Interp 27 made precise)
 ======================================================================
@@ -37,15 +35,15 @@ bp17_predictive_closure.sage  (DT-Bayesian-plus: Interp 27 made precise)
   [PASS] exact fraction removed, R = Var(E[Y|M])/Var(Y): 100% at t = 1, falling monotonically to 44.9% (t = 6), 3.23% (t = 21), 0.097% (t = 40)
   [PASS] the simulation's pooled fraction matches the exact one at every t = 1..40 (within 3 bootstrap SE + 0.01; max deviation 0.012)
   macro-law error: max N E_macro = 2.90 (N = 1000); E_macro(N)/E_macro(4N) = 3.97
-  [PASS] the macro law is exact as N -> oo: its error is a fluctuation ~ 1/N (fourfold N cuts it by 3.97)
+  [PASS] the macro law's mean squared error is O(1/N) (rms O(N^-1/2)): fourfold N cuts it by 3.97
   without noise (p = 0) the micro state predicts exactly forever -- but only from all
-  2N = 2000 bits of colours and markers held exactly; with any finite information or any
-  ontic noise the window closes (bp12).
+  2N = 2000 bits of colours and markers held exactly; without that microstate information,
+  or with any ontic noise, the window closes (bp12).
 
 [F5] Loschmidt: the arrow needs a special initial state
   delta(T = 30) = -0.0800; the actual micro state run backwards returns to delta = 1.0000
   10^4 random micro states with the same delta(T), run backwards: largest |delta| = 0.1100; 0 reach 0.5
-  Boltzmann count: states at delta(T) outnumber states at delta >= 0.5 by exp(255)
+  Boltzmann count (ratio at delta = 0.5): states at delta(T) outnumber states at delta = 0.5 by exp(255)
   [PASS] the actual state reverses exactly to delta_0 = 1 (reversible micro law)
   [PASS] but none of 10^4 typical states with the same macro value does (all stay near equilibrium): the bottom-up arrow needs a low-entropy start
 

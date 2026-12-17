@@ -1,7 +1,7 @@
 /-
   BP6 — Covariance and homogeneity from DT premises (DT-Bayesian-plus)
 
-  SOURCE (primary): route 3 (kinetic + potential energy at P = 0); identification (iii)
+  SOURCE (primary): route 3 (P = 0, P the pressure: kinetic + potential energy, P1a); identification (iii)
   (potential phase = per-outcome Weyl phase); Paper A row 3 (second law as monotonicity);
   bp5 reversible_isometry; bp5b (invariant metric unique).
   Companion Sage script: Layer3/Sage/bp6_covariance_homogeneity.sage ([H1]–[C4]).

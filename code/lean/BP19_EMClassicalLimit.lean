@@ -1,7 +1,7 @@
 /-
   BP19 — Classical electrodynamics as the high-probability limit (DT-Bayesian-plus)
 
-  SOURCE (primary): SR-EM (Maxwell and the Lorentz force on the P = 0 route), bp16 (coherent
+  SOURCE (primary): SR-EM (Maxwell and the Lorentz force on route 3, P = 0; imported), bp16 (coherent
   states are the field's pointer), bp11 E1, bp9, bp8 F1, bp12 I1. Companion Sage script:
   Layer3/Sage/bp19_em_classical_limit.sage ([M1]–[M5]).
   Context: Larmor; Abraham–Lorentz; Planck 1900; Einstein–Hopf 1910; Ford–O'Connell 1991;

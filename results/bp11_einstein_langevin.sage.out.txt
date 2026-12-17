@@ -29,8 +29,9 @@ bp11_einstein_langevin.sage  (DT-Bayesian-plus, classical sector, Interp 25)
   [PASS] Int_0^M c^2 dM' / (k T_H(M')) = S_BH / k exactly (first law c^2 dM = T dS)
   [PASS] blackbody massless bosons: mean energy per quantum = (pi^4/(30 zeta(3))) kT = 2.701 kT
   [PASS] number of blackbody Hawking quanta = (30 zeta(3)/pi^4) S_BH/k = 0.370 S_BH/k: proportional to the entropy, not equal to it
-  1 solar mass: S_BH/k = 1.0e+77, relative noise of evaporation ~ 1/sqrt(S) = 3.1e-39
-  1e12 kg primordial: S_BH/k = 2.7e+40, relative noise of evaporation ~ 1/sqrt(S) = 6.1e-21
-  => in the gravity sector N scales with the entropy: the field equations are the 1/sqrt(S) -> 0 limit.
+  1 solar mass: S_BH/k = 1.0e+77; illustrative counting scale 1/sqrt(S) = 3.1e-39 (print)
+  1e12 kg primordial: S_BH/k = 2.7e+40; illustrative counting scale 1/sqrt(S) = 6.1e-21 (print)
+  => a black hole's total Hawking count N_H is proportional to its entropy; the field equations
+     themselves are GR-SM's, read here as a mean-field law (E1-E2).
 
 All checks passed.
