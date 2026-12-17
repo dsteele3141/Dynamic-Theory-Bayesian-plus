@@ -16,6 +16,9 @@ import BP15_PointerPosition
 import BP16_EMPointer
 import BP17_PredictiveClosure
 import BP18_HomeostatWorked
+import BP19_EMClassicalLimit
+import BP20_RelativisticNoise
+import BP21_FluctuationTheorems
 import CP27_MeasurementProblem
 import CP28_LaplaceDemon
 

@@ -13,8 +13,8 @@ will be tagged at publication, and the dependency pin below will be fixed then.
 
 | folder | contents |
 |---|---|
-| `code/sage/` | 20 SageMath scripts: `bp1`–`bp18` (the paper's modules) and `cp27`, `cp28` (the measurement problem and Laplace's demon) |
-| `code/lean/` | 20 Lean 4 modules, one per script (namespace `DTWilliams.BayesPlus`), and `AxiomCheck.lean` |
+| `code/sage/` | 23 SageMath scripts: `bp1`–`bp21` (the paper's modules) and `cp27`, `cp28` (the measurement problem and Laplace's demon) |
+| `code/lean/` | 23 Lean 4 modules, one per script (namespace `DTWilliams.BayesPlus`), and `AxiomCheck.lean` |
 | `results/` | the output of each run, `<name>.out.txt` |
 | `MANIFEST.txt` | every file with its SHA-256 and the number of checks its last run passed |
 
@@ -59,13 +59,14 @@ three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and no `sorr
 
 ## Last full run
 
-17 December 2026, Linux (WSL2, 12 cores), SageMath 10 and Lean `v4.34.1`: all 20 Sage scripts pass
-(303 checks in all at that run), all 20 Lean modules compile with no diagnostics, and the axiom
-audit finds 109 theorems and definitions resting only on the three standard axioms, with no
-`sorry`. Numerical outputs agree with the development run to floating-point rounding
-(differences below $10^{-11}$, from multithreaded linear algebra). Later the same day five
-scripts gained checks after an external review (bp3, bp9, bp11, bp17, bp18); each was rerun and
-passes, bringing the total to 310 checks, counted in `MANIFEST.txt`.
+17 December 2026, Linux (WSL2, 12 cores), SageMath 10 and Lean `v4.34.1`: a complete run of the
+first 21 modules (bp1–bp19, cp27, cp28) passed 43 of 43 (21 Sage scripts with 329 checks, 21 Lean
+modules with no diagnostics, and the axiom audit: 115 theorems and definitions resting only on the
+three standard axioms, with no `sorry`). Numerical outputs agree with the development run to
+floating-point rounding (differences below $10^{-11}$, from multithreaded linear algebra). bp20
+(special relativity) and bp21 (fluctuation theorems) were added the same day; their scripts pass,
+their Lean modules compile with no diagnostics, and the audit then covers 122 theorems and
+definitions. The current total, 354 Sage checks, is counted in `MANIFEST.txt`.
 
 ## What a passing check establishes
 

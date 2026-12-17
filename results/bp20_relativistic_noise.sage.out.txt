@@ -1,0 +1,46 @@
+======================================================================
+bp20_relativistic_noise.sage  (DT-Bayesian-plus: special relativity and the noise)
+======================================================================
+
+[R1] Juttner equilibrium: relativistic thermal noise, Newtonian at low temperature
+  [PASS] every speed is below c: c^2 - v^2 = m^2 c^6 / E^2 > 0 exactly
+  [PASS] v = dE/dp (the group velocity)
+  z = mc^2/kT =   0.5: Z = 312.8560879553 (Bessel 312.8560879553), <E> = 6.2193908411 (m c^2 K1/K2 + 3kT = 6.2193908411)
+  z = mc^2/kT =   1.0: Z = 55.5027693960 (Bessel 55.5027693960), <E> = 3.3704411746 (m c^2 K1/K2 + 3kT = 3.3704411746)
+  z = mc^2/kT =  10.0: Z = 0.5953761025 (Bessel 0.5953761025), <E> = 1.1669889403 (m c^2 K1/K2 + 3kT = 1.1669889403)
+  [PASS] 3D Juttner: normalisation 4 pi m^2 c kT K2(z) and <E> = m c^2 K1/K2 + 3kT (quadrature, to 1e-8)
+  kT = 1e-3 mc^2: (<E> - mc^2)/kT = 1.50187, <v^2>/(kT/m) = 2.99252;  kT = 100 mc^2: <E>/kT = 3.00005
+  [PASS] Newtonian limit kT << mc^2: kinetic energy -> 3kT/2 and <v^2> -> 3kT/m (Maxwell-Boltzmann, to 0.5%)
+  [PASS] ultrarelativistic limit kT >> mc^2: <E> -> 3kT (to 1%)
+  1D Maxwell-Boltzmann at kT = mc^2/2: P(|v| > c) = 0.1573; Juttner: 0 (every v < c)
+  [PASS] Newtonian thermal noise at kT = mc^2/2 would put 15.7% of the probability at |v| > c
+
+[R2] Relativistic Langevin: fluctuation-dissipation gives the Juttner state
+  [PASS] zero Fokker-Planck flux: -D f' - (D/kT) v f = 0 for f = exp(-E/kT)
+  kT = 0.5 mc^2 : <E> = 1.31120 (1D Juttner 1.31431, SE 3.0e-03), max |v|/c = 0.9929, max |dx|/(ct) = 0.6077
+  kT = 0.01 mc^2: <E> = 1.00505 (1D Juttner 1.00504, SE 5.0e-05), max |v|/c = 0.5389, max |dx|/(ct) = 0.0859
+  [PASS] simulated relativistic Langevin reaches the 1D Juttner mean energy (within 4 SE + dt bias 1e-3) at both temperatures
+  [PASS] every simulated speed stays below c
+
+[R3] Causal noise: relativistic paths stay inside the light cone
+  [PASS] relativistic Langevin: every trajectory stays inside its light cone (max |dx|/ct < 1)
+  heat kernel (c = Dx = 1): mass beyond |x| = ct is 0.480 at t = 1, 0.944 at t = 0.01
+  [PASS] nonrelativistic diffusion puts probability erfc(c t/sqrt(4 Dx t)) > 0 outside the light cone, -> 1 as t -> 0
+
+[R4] Covariance: the thermal weight beta_mu p^mu is Lorentz invariant
+  [PASS] a boost preserves the Minkowski metric: L^T eta L = eta
+  [PASS] beta_mu p^mu = (u.p)/kT is the same in every frame: the Juttner weight is one covariant law
+
+[R5] Newtonian limit: the damped relativistic path approaches the damped Newtonian one
+  max |x_rel - x_Newton| / amplitude over 30 time units: v_max = 0.01c: 1.47e-04, 0.1c: 1.48e-02, 0.5c: 4.70e-01
+  [PASS] the damped relativistic path departs from the damped Newtonian one by ~(v/c)^2: < 3e-4 at 0.01c, > 1e-2 at 0.5c
+  [PASS] the gap scales as (v/c)^2: gap(0.1c)/gap(0.01c) within 30% of 100
+
+[R6] (print) How relativistic is thermal noise?
+  electron, 300 K                kT/mc^2 = 5.1e-08
+  electron, solar core 1.5e7 K   kT/mc^2 = 2.5e-03
+  proton, 1e9 K                  kT/mc^2 = 9.2e-05
+  => everyday thermal noise is deep in the Newtonian limit; special relativity bounds the noise
+     (speeds < c, causal paths) and the low-velocity condition recovers Newtonian mechanics.
+
+All checks passed.

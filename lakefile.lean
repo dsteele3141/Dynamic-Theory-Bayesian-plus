@@ -28,6 +28,9 @@ lean_lib BayesPlus where
     .one `BP16_EMPointer,
     .one `BP17_PredictiveClosure,
     .one `BP18_HomeostatWorked,
+    .one `BP19_EMClassicalLimit,
+    .one `BP20_RelativisticNoise,
+    .one `BP21_FluctuationTheorems,
     .one `CP27_MeasurementProblem,
     .one `CP28_LaplaceDemon
   ]

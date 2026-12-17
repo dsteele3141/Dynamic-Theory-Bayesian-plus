@@ -1,0 +1,49 @@
+======================================================================
+bp19_em_classical_limit.sage  (DT-Bayesian-plus: classical electrodynamics as a limit)
+======================================================================
+
+[M1] The classical field is the large-photon-number limit
+  [PASS] coherent state: Poisson statistics, mean n = nbar and Var(n) = nbar
+  [PASS] relative number fluctuation nbar^(-1/2) -> 0 as nbar -> oo
+  nbar =     4: norm 1.000000000000, <X> = 4.000000000 (2 sqrt(nbar) = 4.000000000), Var X = 1.000000000, sd/<X> = 0.2500
+  nbar =    25: norm 1.000000000000, <X> = 10.000000000 (2 sqrt(nbar) = 10.000000000), Var X = 1.000000000, sd/<X> = 0.1000
+  nbar =   100: norm 1.000000000000, <X> = 20.000000000 (2 sqrt(nbar) = 20.000000000), Var X = 1.000000000, sd/<X> = 0.0500
+  [PASS] coherent quadrature: <X> = 2 sqrt(nbar) and Var X = 1 (vacuum) for nbar = 4, 25, 100 (to 1e-9)
+  [PASS] thermal light, M modes: relative energy fluctuation = sqrt((1 + 1/nbar)/M) (Einstein 1909 per mode)
+  [PASS] one thermal mode never sharpens (relative fluctuation -> 1 as nbar -> oo); many modes do (-> 0 as M -> oo)
+  => the deterministic Maxwell field is the nbar -> oo limit of a coherent field (bp16's pointer),
+     or the many-mode limit of a thermal one: the EM case of N -> oo.
+
+[M2] Radiation reaction is the dissipative coupling
+  [PASS] Larmor: cycle-averaged power / oscillator energy = tau w^2 (energy damping rate)
+  [PASS] on the conservative orbit the Abraham-Lorentz force m tau x''' = -m tau w^2 x' (velocity damping)
+  exact Abraham-Lorentz, tau w = 1e-3: runaway root 1000.0010 (1/tau = 1000.0), damped pair Re s = -4.999990e-04 (-tau w^2/2 = -5.000000e-04)
+  [PASS] exact Abraham-Lorentz equation: damped pair Re s = -tau w^2/2 (to 1%) plus a runaway root > 0.9/tau
+  => the deterministic radiating-charge equation is not self-consistent (runaway); reduced order,
+     or radiation reaction together with the field's noise (Ford-O'Connell), removes it.
+
+[M3] The coupling that dissipates also fluctuates: Einstein-Hopf and Planck
+  [PASS] absorption = radiation damping at U = pi^2 c^3 u / w^2 (Planck 1900)
+  [PASS] the balance is independent of the coupling: charge and mass cancel
+  [PASS] with the mode density w^2/(pi^2 c^3), the oscillator holds the energy of one field mode
+  [PASS] kT per mode (classical field): the energy density up to cutoff grows as Lam^3 -> oo (Rayleigh-Jeans)
+  [PASS] quantum FDT mode energy (hbar w/2) coth(hbar w/2kT) -> hbar w/2 as T -> 0 (zero-point jitter remains)
+  [PASS] Planck (thermal part): Int x^3/(e^x - 1) dx = pi^4/15, a finite Stefan-Boltzmann density (to 1e-9)
+  Langevin oscillator, kT = 1: stationary <E> = 1.0227 (Gam = 0.05), 0.9970 (Gam = 0.2); no noise: E(300) = 3.07e-07
+  [PASS] with field noise the oscillator holds kT for both damping rates (to 4%): equilibrium is set by the bath
+  [PASS] radiation damping without noise drains the oscillator (E < 1e-5): a bath at T > 0 forbids noiseless damping
+
+[M4] The most probable path of a radiating charge is the damped Lorentz motion
+  [PASS] the magnetic force does no work: v.(v x B) = 0
+  [PASS] on the damped Lorentz path dE/dt = -m Gam |v|^2 exactly (the magnetic term drops out)
+  conservative Lorentz path (well + uniform B) under radiation damping Gam = 0.1, 0.01: I = 0.21615, 0.021615 (m Gam Int v^2/4kT = 0.21615, 0.021615)
+  [PASS] the conservative Lorentz path costs m Gam Int |v|^2 dt/(4kT) (to 1e-4), falling linearly with Gam (ratio 10): deterministic Lorentz motion = weak-radiation limit
+
+[M5] (print) Scales
+  electron tau = 6.266e-24 s; optical line w = 3.5e15 rad/s: damping 7.68e+07 /s, Q = 4.6e+07
+  1 mW laser at 1 um: 5.0e+09 photons per microsecond, relative fluctuation 1.4e-05
+  100 MHz mode at 300 K: 6.3e+04 thermal photons
+  => everyday fields and charges sit deep in the high-probability limit: Maxwell and Lorentz
+     are recovered as that limit, never needed as deterministic premises.
+
+All checks passed.
