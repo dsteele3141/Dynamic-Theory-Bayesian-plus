@@ -1,0 +1,73 @@
+======================================================================
+bp13_decoherence_model.sage  (DT-Bayesian-plus: explicit decoherence)
+======================================================================
+
+[E1] Exact dephasing by a spin environment (full Hamiltonian, N = 8)
+  t =  0.00   |r| = 1.0000   S_S = -0.0000   (H(p) = 0.6109)
+  t =  2.00   |r| = 0.0143   S_S = 0.6108   (H(p) = 0.6109)
+  t =  4.00   |r| = 0.0002   S_S = 0.6109   (H(p) = 0.6109)
+  t =  6.00   |r| = 0.0272   S_S = 0.6105   (H(p) = 0.6109)
+  t =  8.00   |r| = 0.0178   S_S = 0.6107   (H(p) = 0.6109)
+  t = 10.00   |r| = 0.0290   S_S = 0.6105   (H(p) = 0.6109)
+  t = 12.00   |r| = 0.0006   S_S = 0.6109   (H(p) = 0.6109)
+  [PASS] populations rho_00, rho_11 exactly conserved (QND: [H_int, sigma_z] = 0); max dev 5.6e-16
+  [PASS] coherence = rho_01(0) prod_k cos(2 g_k t) exactly; max dev 1.1e-15
+  [PASS] full-Hamiltonian state = product-of-branches construction (used below for larger N)
+  [PASS] S_S rises from 0 to within 2 percent of H(p) for t >= 6 (the bp2 record, now dynamical)
+
+[E2] Pointer states write nothing (predictability sieve)
+  |r(t=40)| = 3.1e-04; sigma_x eigenstate: S = 0.693147 vs ln 2 = 0.693147
+  [PASS] sigma_z eigenstates stay pure at all t (entropy produced 4.4e-16): pointer states write no record
+  [PASS] 60 random pure states end with S = H(p_z) (max dev 4.7e-08, set by |r| = 3e-04)
+  [PASS] equal superpositions produce the maximum ln 2
+
+[E3] Environment entropy production: Sigma = I(S:E) + D(rho_E || rho_E^eq) >= 0
+     t     dS_S   beta dE_E   I(S:E)   D(E||eq)   Sigma
+   0.25   0.1180    0.0060    0.1237    0.0003    0.1240
+   4.83   0.6614    0.0907    0.7234    0.0287    0.7521
+   9.40   0.6646    0.1311    0.7528    0.0428    0.7956
+  13.98   0.5203    0.0633    0.5725    0.0111    0.5836
+  18.56   0.6717    0.0936    0.7317    0.0335    0.7653
+  23.13   0.6374    0.0853    0.6959    0.0268    0.7228
+  27.71   0.6494    0.1085    0.7310    0.0270    0.7579
+  [PASS] total S+E entropy is constant (P = 0 at the fine-grained level); dev 0.0e+00
+  [PASS] ELB identity Sigma = Delta S_S + beta Delta E_E = I(S:E) + D(rho_E||rho_E^eq) at every t (max dev 2.2e-15)
+  [PASS] Sigma, I(S:E), D all >= 0: decoherence is entropy production (second law, P != 0)
+
+[E4] The rate is set by the FDT: coth(beta w / 2) and the ohmic limits
+  [PASS] one bosonic mode, Fock basis: |r| = exp(-(4g^2/w^2)(1 - cos wt) coth(beta w/2)) (max dev 7.8e-16); coth = 2 nbar + 1 is bp12's FDT factor
+  K = int_0^oo (1 - cos u)/u^2 du = 1/2*pi (by parts; boundary terms 0, 0);  Gamma(t) = pi*eta*t/b
+  [PASS] ohmic, high T: Gamma(t) = pi eta t / beta = pi eta kT t (rate = friction x temperature, FDT)
+  numerical check of (1/2) ln(1 + wc^2 t^2) at three points: max dev 1.0e-07
+  [PASS] ohmic, T = 0: Gamma(t)/eta = (1/2) ln(1 + wc^2 t^2) (exact, via d/dt = t*wc^2/(t^2*wc^2 + 1)): the zero-point floor alone decoheres, without bound
+
+[E5] Caldeira-Leggett: one D for equipartition and for decoherence
+  [PASS] d<p^2>/dt = -4 gam <p^2> + 2 D (Gaussian Wigner moment)
+  [PASS] stationary <p^2> = D/(2 gam) = m kT iff D = 2 m gam kT (FDT / Einstein relation)
+  [PASS] the D d^2/dp^2 term = -D (x - x')^2 / hbar^2 on rho(x, x'): off-diagonals decay at D dx^2 / hbar^2 (by parts, boundary terms vanish)
+  1 g at 1 cm, 300 K             lambda_th = 3.66e-23 m;  tau_R / tau_D = (dx/lambda_th)^2 = 7.4e+40
+  dust 1e-14 kg at 1 um, 300 K   lambda_th = 1.16e-17 m;  tau_R / tau_D = (dx/lambda_th)^2 = 7.4e+21
+  electron at 1 nm, 300 K        lambda_th = 1.21e-09 m;  tau_R / tau_D = (dx/lambda_th)^2 = 6.8e-01
+
+[E6] Irreversibility is a large-N limit: <|r|^2>_t = 2^-N
+  N =  1   <|r|^2> = 5.001e-01   2^-N = 5.000e-01   time with |r| > 1/2: 6.66e-01
+  N =  2   <|r|^2> = 2.496e-01   2^-N = 2.500e-01   time with |r| > 1/2: 3.69e-01
+  N =  3   <|r|^2> = 1.250e-01   2^-N = 1.250e-01   time with |r| > 1/2: 1.78e-01
+  N =  4   <|r|^2> = 6.301e-02   2^-N = 6.250e-02   time with |r| > 1/2: 7.82e-02
+  N =  5   <|r|^2> = 3.129e-02   2^-N = 3.125e-02   time with |r| > 1/2: 3.04e-02
+  N =  6   <|r|^2> = 1.557e-02   2^-N = 1.562e-02   time with |r| > 1/2: 1.08e-02
+  N =  7   <|r|^2> = 7.811e-03   2^-N = 7.812e-03   time with |r| > 1/2: 3.68e-03
+  N =  8   <|r|^2> = 3.894e-03   2^-N = 3.906e-03   time with |r| > 1/2: 1.21e-03
+  N =  9   <|r|^2> = 1.977e-03   2^-N = 1.953e-03   time with |r| > 1/2: 3.67e-04
+  N = 10   <|r|^2> = 9.865e-04   2^-N = 9.766e-04   time with |r| > 1/2: 9.25e-05
+  [PASS] long-time average of |r|^2 = 2^-N within 10 percent for N = 1..10 (max rel dev 0.012)
+  [PASS] log-slope -0.6923 = -ln 2 within 2 percent: recoherence exponentially rare in N (bp9 window)
+
+[E7] Redundant records (quantum Darwinism)
+  perfect copies, N = 6:  I(S:F)/H(p) = 1.0000 1.0000 1.0000 1.0000 1.0000 2.0000
+  partial copies, N = 12: I(S:F)/H(p) = 0.884 0.992 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.004 1.071 2.000
+  [PASS] perfect copies: I(S:F) = H(p) for every fragment f < N, and 2 H(p) at f = N
+  [PASS] partial copies: the classical plateau I(S:F) = H(p) within 5 percent for 3 <= f <= 9
+  [PASS] Bayes on ONE environment spin gives the Luders states |0><0|, |1><1| with Born weights (bp2)
+
+All checks passed.

@@ -1,0 +1,34 @@
+======================================================================
+bp11_einstein_langevin.sage  (DT-Bayesian-plus, classical sector, Interp 25)
+======================================================================
+
+[E1] The source fluctuates: Einstein's 1909 radiation fluctuations
+  [PASS] Planck mode: <n> = 1/(e^y - 1)
+  [PASS] Var(n) = nbar + nbar^2 (particle term + wave term)
+  <dE^2> = k T^2 dE/dT = 4/15*pi^2*T^5*V*k^5/(c^3*hb^3);  (dE/E)^2 N_photons = 120*zeta(3)/pi^4 = 1.4808
+  [PASS] (dE/E)^2 N_photons = 120 zeta(3)/pi^4, independent of T and V: relative fluctuation ~ 1/sqrt(N)
+
+[E2] Granular source: Poisson's equation holds for the mean, scatter 1/sqrt(3N)
+  [PASS] <1/r> = 3/(2R): mean potential at the centre = (3/2) G M / R (the smooth-density value)
+  [PASS] Var(1/r) = 3/(4 R^2): relative scatter of the potential from N masses = 1/sqrt(3N)
+  N =   100: mean 1.4995 (exact 1.5), relative sd x sqrt(3N) = 0.983 (exact 1)
+  N =  1000: mean 1.4996 (exact 1.5), relative sd x sqrt(3N) = 0.985 (exact 1)
+  N = 10000: mean 1.4999 (exact 1.5), relative sd x sqrt(3N) = 0.970 (exact 1)
+  [PASS] Monte Carlo: mean within 1% of 3/2 and sqrt(3N) x relative sd within 10% of 1, N = 100..10000
+
+[E3] GR's own chaos: the BKL (Mixmaster) era map is the Gauss map
+  [PASS] invariant density 1/((1+x) ln 2) is normalised
+  [PASS] Lyapunov exponent per era = Int 2 ln(1/x) dmu = pi^2/(6 ln 2) = 2.3731
+  orbit average over 10^6 eras: 2.3707
+  [PASS] orbit average within 1% of pi^2/(6 ln 2)
+  => weak-field gravity is linear (noise passes through without growth), but near a
+     cosmological singularity the mean-field equations themselves amplify every fluctuation
+     by e^2.37 per era.
+
+[E4] Black-hole evaporation: number of Hawking quanta = S_BH / k
+  [PASS] Int_0^M c^2 dM' / (k T_H(M')) = S_BH / k exactly (first law c^2 dM = T dS)
+  1 solar mass: S_BH/k = 1.0e+77, relative noise of evaporation ~ 1/sqrt(S) = 3.1e-39
+  1e12 kg primordial: S_BH/k = 2.7e+40, relative noise of evaporation ~ 1/sqrt(S) = 6.1e-21
+  => in the gravity sector N is the entropy: the field equations are the 1/sqrt(S) -> 0 limit.
+
+All checks passed.

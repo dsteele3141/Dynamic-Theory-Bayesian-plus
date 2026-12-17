@@ -1,0 +1,314 @@
+#!/usr/bin/env sage
+# bp3_belavkin_kalman - DT-Bayesian-plus stage S3: the knower as a quantum filter
+#
+# Source (primary): gateway 5 of the routes chart (Schrodinger QM on the P = 0 route;
+#   gateway_london_quantisation.sage [C1]); interpretations register Interps 26 and 28
+#   (01_Three_Layers_and_Routes/05_interpretations); Paper A row 3 (F - F_eq = kT KL);
+#   cp6_landauer_demon (Landauer, Sagawa-Ueda); Paper B (Kalman homeostat, k2 = sqrt(q_d/r)).
+# Context (standard): Belavkin's quantum filter for continuous position measurement in the
+#   Jacobs-Steck form, d rho = -(i/hbar)[H,rho] dt - kap [x,[x,rho]] dt
+#   + sqrt(2 kap eta) (x rho + rho x - 2<x> rho) dW, record dy = <x> dt + dW / sqrt(8 kap eta)
+#   (Belavkin 1980, 1992; Jacobs & Steck 2006; Doherty & Jacobs 1999); the Weyl-Wigner-Moyal
+#   correspondence; the Kushner-Stratonovich equation and the Kalman-Bucy filter (1961);
+#   Duncan's theorem (1970) for the information rate of a filter.
+#
+# Inputs:
+#   context        - the above.
+#   identification - none new. The reading "Hamiltonian evolution = P = 0 predict step,
+#                    measurement = P != 0 record" is Interp 26's, used only in comments.
+#   ansatz         - Gaussian initial state (the Kalman-Bucy setting); no other.
+#
+# Results:
+#   [K1] Under the Wigner map the quantum filter for any quadratic H IS a classical
+#        Kushner-Stratonovich (Bayes) filter on the Wigner function: Hamiltonian part ->
+#        Liouville flow, -kap[x,[x,.]] -> momentum diffusion D_ba = 2 kap hbar^2 (back-action),
+#        measurement term -> the Bayesian innovation term with noise r = 1/(8 kap eta).
+#        "Bayesian-plus": the same update rule, applied to a quasi-probability.
+#   [K2] For Gaussian states the moment equations close and equal the Kalman-Bucy filter
+#        exactly: Riccati P' = A P + P A^T + Q - P H^T H P / r, Q = diag(0, 2 kap hbar^2 + q),
+#        gain P H^T / r; the covariances are deterministic (no dW term).
+#   [K3] Independent numerical check: the density-matrix SME (Fock basis) and the Kalman filter,
+#        driven by the same noise, agree on means and covariances; a mixed initial belief
+#        purifies.
+#   [K4] The knowledge floor: d(det P)/dt = Vx (D - det P / r) for ANY quadratic H (the
+#        Hamiltonian predict step is area-preserving, tr A = 0), so det P -> r D =
+#        hbar^2/(4 eta) + q r >= hbar^2/4. Classical Bayes (hbar = 0, q = 0) allows det P -> 0;
+#        the quantum filter stops at the uncertainty principle, enforced by back-action.
+#   [K5] Classical limit: the random-walk Riccati P' = q - P^2/r has the unique positive,
+#        stable fixed point P = sqrt(q r), gain sqrt(q/r) = Paper B's k2. Standard quantum
+#        limit: imprecision x back-action = hbar^2/(4 eta) >= hbar^2/4, and the free-mass
+#        added noise is minimised at hbar/(m Omega^2 sqrt(eta)).
+#   [K6] Information books balance: at the fixed point Duncan's information rate Vx/(2r)
+#        equals the entropy the noise injects into the belief, Vx D/(2 det P); erasing the
+#        record costs >= kT ln 2 per bit (Landauer, CP6) = kT x nats (Paper A row 3).
+
+from sage.all import *
+import numpy as np
+
+
+def ok(label, cond):
+    cond = bool(cond)
+    print("  [%s] %s" % ("PASS" if cond else "FAIL", label))
+    assert cond, "ASSERTION FAILED: " + label
+
+
+def zero(e):
+    e = SR(e).simplify_full()
+    if bool(e == 0):
+        return True
+    # radicals of positive symbols (hbar, m, kappa, eta > 0 assumed)
+    return bool(e.canonicalize_radical().simplify_full() == 0)
+
+
+print("=" * 70)
+print("bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)")
+print("=" * 70)
+
+x, p, hb, m, w, kap, eta, q = var("x p hbar m omega kappa eta q")
+for s in (hb, m, w, kap, eta):
+    assume(s > 0)
+assume(q >= 0)
+I_ = SR(I)
+
+
+# ---------------------------------------------------------------------------
+# Moyal star product on polynomial symbols (exact: the series terminates)
+def dxp(f, a, b):
+    g = f
+    if a:
+        g = diff(g, x, a)
+    if b:
+        g = diff(g, p, b)
+    return g
+
+
+def star(f, g, nmax=8):
+    tot = 0
+    for n in range(nmax + 1):
+        s = 0
+        for j in range(n + 1):
+            s += (-1) ** j * binomial(n, j) * dxp(f, n - j, j) * dxp(g, j, n - j)
+        tot += (I_ * hb / 2) ** n / factorial(n) * s
+    return tot.expand()
+
+
+def comm(f, g):
+    return (star(f, g) - star(g, f)).expand()
+
+
+def acomm(f, g):
+    return (star(f, g) + star(g, f)).expand()
+
+
+def pb(f, g):
+    return diff(f, x) * diff(g, p) - diff(f, p) * diff(g, x)
+
+
+# generic quartic symbol for the state
+cs = {}
+wgen = 0
+for a in range(5):
+    for b in range(5 - a):
+        cs[(a, b)] = var("c_%d_%d" % (a, b))
+        wgen += cs[(a, b)] * x ** a * p ** b
+h1, h2, h3 = var("h1 h2 h3")
+Hq = h1 * x ** 2 + h2 * p ** 2 + h3 * x * p          # general quadratic Weyl symbol
+
+print("\n[K1] The quantum filter is a Bayes filter on the Wigner function")
+ok("Moyal sanity: x * p - p * x = i hbar", zero(comm(x, p) - I_ * hb))
+ok("Moyal sanity: associativity on a test triple", zero(star(star(x ** 2, p), x * p ** 2) - star(x ** 2, star(p, x * p ** 2))))
+ok("-(i/hbar)[H, rho]  ->  Poisson bracket {H, W} exactly, for ANY quadratic H (Liouville flow)",
+   zero(-I_ / hb * comm(Hq, wgen) - pb(Hq, wgen)))
+ok("-kap [x,[x,rho]]  ->  kap hbar^2 d^2W/dp^2: momentum diffusion D_ba/2 with D_ba = 2 kap hbar^2",
+   zero(-kap * comm(x, comm(x, wgen)) - kap * hb ** 2 * diff(wgen, p, 2)))
+ok("x rho + rho x  ->  2 x W exactly (the measurement acts on W by multiplication, like a likelihood)",
+   zero(acomm(x, wgen) - 2 * x * wgen))
+r = 1 / (8 * kap * eta)
+ok("sqrt(2 kap eta)(x rho + rho x - 2<x> rho) dW = (x - <x>) W r^-1 (dy - <x> dt): the Bayesian "
+   "innovation term with measurement noise r = 1/(8 kap eta)",
+   zero(sqrt(2 * kap * eta) * 2 - (1 / r) * sqrt(r)))
+print("  => the Belavkin SME, in Wigner form, is the Kushner-Stratonovich equation of the classical")
+print("     system dx = (dH/dp) dt, dp = -(dH/dx) dt + sqrt(D) dB, observed as dy = x dt + sqrt(r) dV,")
+print("     with D = 2 kap hbar^2 (+ any classical force noise q). The rule is Bayes; the object")
+print("     updated is a quasi-probability (Wigner W may be negative): 'Bayesian-plus'.")
+
+# ---------------------------------------------------------------------------
+print("\n[K2] Gaussian closure: the moment equations ARE the Kalman-Bucy filter")
+mx, mp, Vx, Vp, C = var("mx mp Vx Vp C")
+s1, s2 = var("s1 s2")
+MGF = exp(s1 * mx + s2 * mp + (Vx * s1 ** 2 + 2 * C * s1 * s2 + Vp * s2 ** 2) / 2)
+def E(f):
+    """Gaussian expectation of a polynomial f(x, p) (Isserlis via the MGF)."""
+    f = SR(f).expand()
+    tot = 0
+    for a in range(7):
+        fa = f.coefficient(x, a)
+        for b in range(7):
+            c = fa.coefficient(p, b)
+            if bool(c == 0):
+                continue
+            d = MGF
+            if a:
+                d = diff(d, s1, a)
+            if b:
+                d = diff(d, s2, b)
+            tot += c * d.subs({s1: 0, s2: 0})
+    return SR(tot).expand()
+
+
+H = p ** 2 / (2 * m) + m * w ** 2 * x ** 2 / 2
+D = 2 * kap * hb ** 2 + q
+
+
+def L(f):                     # backward generator of the Wigner/KS equation
+    return (diff(H, p) * diff(f, x) - diff(H, x) * diff(f, p) + D / 2 * diff(f, p, 2)).expand()
+
+
+def dmom(f):                  # (drift, dW-coefficient) of <f>
+    return E(L(f)), (E(x * f) - E(x) * E(f)) / sqrt(r)
+
+
+z = [x, p]
+mu = [mx, mp]
+drift_mu, diff_mu = zip(*[dmom(zi) for zi in z])
+Sig = [[Vx, C], [C, Vp]]
+cov_drift, cov_diff = {}, {}
+for i in range(2):
+    for j in range(i, 2):
+        d2, s2c = dmom(z[i] * z[j])
+        cov_drift[(i, j)] = (d2 - mu[i] * drift_mu[j] - mu[j] * drift_mu[i]
+                             - diff_mu[i] * diff_mu[j]).simplify_full()
+        cov_diff[(i, j)] = (s2c - mu[i] * diff_mu[j] - mu[j] * diff_mu[i]).simplify_full()
+A = matrix(SR, [[0, 1 / m], [-m * w ** 2, 0]])
+Pm = matrix(SR, Sig)
+Hm = matrix(SR, [[1, 0]])
+Qm = matrix(SR, [[0, 0], [0, D]])
+Ric = A * Pm + Pm * A.transpose() + Qm - Pm * Hm.transpose() * Hm * Pm / r
+ok("covariances are deterministic (dW coefficient of Vx, C, Vp vanishes)",
+   all(zero(v) for v in cov_diff.values()))
+ok("covariance drift = Riccati A P + P A^T + Q - P H^T H P / r, Q = diag(0, 2 kap hbar^2 + q)",
+   all(zero(cov_drift[(i, j)] - Ric[i, j]) for (i, j) in cov_drift))
+Amu = A * vector(SR, mu)
+gain = Pm * Hm.transpose() / sqrt(r)
+ok("mean: d mu = A mu dt + (P H^T / r)(dy - <x> dt), i.e. Kalman gain K = P H^T / r",
+   all(zero(drift_mu[i] - Amu[i]) and zero(diff_mu[i] - gain[i, 0]) for i in range(2)))
+
+# ---------------------------------------------------------------------------
+print("\n[K3] Independent check: density-matrix SME (Fock basis) vs the Kalman filter")
+N, hbn, mn, wn, kn, en = 60, 1.0, 1.0, 1.0, 0.5, 1.0
+a_op = np.diag(np.sqrt(np.arange(1, N)), 1).astype(complex)
+ad = a_op.conj().T
+X = np.sqrt(hbn / (2 * mn * wn)) * (a_op + ad)
+Pop = 1j * np.sqrt(hbn * mn * wn / 2) * (ad - a_op)
+Hn = hbn * wn * (ad @ a_op + 0.5 * np.eye(N))
+nbar, alpha = 0.5, 1.0
+pth = (nbar / (1 + nbar)) ** np.arange(N)
+rho = np.diag(pth / pth.sum()).astype(complex)
+G = alpha * ad - alpha * a_op                         # anti-Hermitian
+lam, V = np.linalg.eigh(1j * G)
+Dop = V @ np.diag(np.exp(-1j * lam)) @ V.conj().T
+rho = Dop @ rho @ Dop.conj().T
+
+
+def mom(rh):
+    ex = np.trace(X @ rh).real
+    ep = np.trace(Pop @ rh).real
+    vx = np.trace(X @ X @ rh).real - ex ** 2
+    vp = np.trace(Pop @ Pop @ rh).real - ep ** 2
+    cc = 0.5 * np.trace((X @ Pop + Pop @ X) @ rh).real - ex * ep
+    return np.array([ex, ep]), np.array([[vx, cc], [cc, vp]])
+
+
+m0, P0 = mom(rho)
+det0 = np.linalg.det(P0)
+pur0 = np.trace(rho @ rho).real
+An = np.array([[0, 1 / mn], [-mn * wn ** 2, 0]])
+Qn = np.array([[0, 0], [0, 2 * kn * hbn ** 2]])
+rn = 1 / (8 * kn * en)
+dt, T = 5e-5, 3.0
+rng = np.random.default_rng(int(3))
+mk, Pk = m0.copy(), P0.copy()
+for _ in range(int(round(T / dt))):
+    dW = rng.normal() * np.sqrt(dt)
+    ex = np.trace(X @ rho).real
+    Xc = X @ rho + rho @ X - 2 * ex * rho
+    drho = (-1j / hbn * (Hn @ rho - rho @ Hn)
+            - kn * (X @ (X @ rho - rho @ X) - (X @ rho - rho @ X) @ X)) * dt \
+        + np.sqrt(2 * kn * en) * Xc * dW
+    rho = rho + drho
+    rho = 0.5 * (rho + rho.conj().T)
+    rho = rho / np.trace(rho).real
+    mk = mk + An @ mk * dt + (Pk[:, 0] / np.sqrt(rn)) * dW
+    Pk = Pk + (An @ Pk + Pk @ An.T + Qn - np.outer(Pk[:, 0], Pk[:, 0]) / rn) * dt
+mq, Pq = mom(rho)
+err_m = np.max(np.abs(mq - mk))
+err_P = np.max(np.abs(Pq - Pk))
+print("  initial: displaced thermal state, nbar = %.1f, det P = %.4f, purity = %.4f" % (nbar, det0, pur0))
+print("  t = %.1f: SME means %s, Kalman means %s" % (T, np.round(mq, 4), np.round(mk, 4)))
+print("            max |mean diff| = %.2e, max |cov diff| = %.2e" % (err_m, err_P))
+ok("SME and Kalman means agree along the same noise path (< 2e-2)", err_m < 2e-2)
+ok("SME and Kalman covariances agree (< 2e-2)", err_P < 2e-2)
+detT = np.linalg.det(Pq)
+purT = np.trace(rho @ rho).real
+print("  t = %.1f: det P = %.4f (hbar^2/4 = 0.25), purity = %.4f" % (T, detT, purT))
+ok("the mixed belief purifies: det P -> hbar^2/4 and purity -> 1 (eta = 1)",
+   abs(detT - 0.25) < 5e-3 and purT > 0.98 and pur0 < 0.6)
+
+# ---------------------------------------------------------------------------
+print("\n[K4] The knowledge floor: det P -> r D >= hbar^2/4")
+a11, a12, a21 = var("a11 a12 a21")
+Ag = matrix(SR, [[a11, a12], [a21, -a11]])          # any quadratic H: tr A = 0
+Ricg = Ag * Pm + Pm * Ag.transpose() + Qm - Pm * Hm.transpose() * Hm * Pm / r
+ddet = (Ricg[0, 0] * Vp + Vx * Ricg[1, 1] - 2 * C * Ricg[0, 1])
+ok("d(det P)/dt = Vx (D - det P / r) for ANY quadratic H (Hamiltonian flow has tr A = 0)",
+   zero(ddet - Vx * (D - (Vx * Vp - C ** 2) / r)))
+floor = (r * D).expand()
+ok("fixed point det P = r D = hbar^2/(4 eta) + q r", zero(floor - (hb ** 2 / (4 * eta) + q / (8 * kap * eta))))
+ok("so det P* >= hbar^2/4 (eta <= 1, q >= 0): equality iff eta = 1 and q = 0 (a pure state)",
+   zero(floor.subs({eta: 1, q: 0}) - hb ** 2 / 4))
+ok("classical Bayes (hbar = 0, q = 0): d(det P)/dt = -det P Vx / r -> 0, perfect knowledge allowed",
+   zero(ddet.subs({hb: 0, q: 0}) + (Vx * Vp - C ** 2) * Vx / r))
+print("  => the Hamiltonian (P = 0, reversible) predict step never changes the belief's phase-space")
+print("     area; only noise and data do. Data shrink it; back-action refills it; they balance at")
+print("     the uncertainty principle. The floor is a dynamical fact of the filter, not a postulate.")
+
+# ---------------------------------------------------------------------------
+print("\n[K5] Classical limit (Paper B) and the standard quantum limit")
+Pc, qd, rr = var("Pc qd rr")
+assume(qd > 0); assume(rr > 0)
+sols = [s.rhs() for s in solve(qd - Pc ** 2 / rr == 0, Pc)]
+pos = [s for s in sols if bool(s.subs({qd: 2, rr: 3}) > 0)]
+ok("random walk: P' = q - P^2/r has exactly one positive fixed point, P* = sqrt(q r)",
+   len(pos) == 1 and zero(pos[0] - sqrt(qd * rr)))
+ok("it is stable: d(P')/dP = -2 P*/r < 0", bool((diff(qd - Pc ** 2 / rr, Pc).subs(Pc=sqrt(qd * rr))) < 0))
+ok("steady gain K = P*/r = sqrt(q/r) = Paper B's k2 = sqrt(q_d/r)", zero(sqrt(qd * rr) / rr - sqrt(qd / rr)))
+ok("imprecision x back-action: r x D_ba = hbar^2/(4 eta) >= hbar^2/4",
+   zero(r * 2 * kap * hb ** 2 - hb ** 2 / (4 * eta)))
+Om = var("Om"); assume(Om > 0)
+Stot = r + 2 * kap * hb ** 2 / (m ** 2 * Om ** 4)     # free-mass added noise, position units
+kopt = m * Om ** 2 / (4 * hb * sqrt(eta))
+ok("free-mass added noise: dS/dkap = 0 at kap* = m Omega^2 / (4 hbar sqrt(eta)); d2S/dkap2 = 1/(4 kap^3 eta) > 0",
+   zero(diff(Stot, kap).subs({kap: kopt})) and zero(diff(Stot, kap, 2) - 1 / (4 * kap ** 3 * eta)))
+ok("minimum S = hbar/(m Omega^2 sqrt(eta)) (the SQL at eta = 1); AM-GM: S >= 2 sqrt(r D_ba)/(m Omega^2)",
+   zero(Stot.subs({kap: kopt}) - hb / (m * Om ** 2 * sqrt(eta)))
+   and zero(2 * sqrt(r * 2 * kap * hb ** 2) / (m * Om ** 2) - hb / (m * Om ** 2 * sqrt(eta))))
+
+# ---------------------------------------------------------------------------
+print("\n[K6] Information books balance; the price of the update")
+detP = Vx * Vp - C ** 2
+duncan = Vx / (2 * r)                                   # nats per unit time (Duncan 1970)
+inject = Vx * D / (2 * detP)                            # entropy rate the noise adds to the belief
+ok("belief entropy rate dS_b/dt = (1/2) d ln det P / dt = inject - duncan (noise in, data out)",
+   zero(ddet / (2 * detP) - (inject - duncan)))
+ok("at the floor det P = r D the two balance exactly: Duncan's information rate = noise entropy rate",
+   zero((inject - duncan).subs(C=sqrt(Vx * Vp - r * D))))
+kB, Tn = 1.380649e-23, 300.0
+print("  Landauer price of erasing the record: >= kT x (information rate in nats) = %.2e W per nat/s at 300 K"
+      % (kB * Tn))
+print("  (context, not a check: kT ln 2 per bit = kT per nat; Paper A row 3 F - F_eq = kT KL; CP6)")
+kB_, T_, Iout = var("kB_ T_ Iout")
+ok("Landauer power for erasing the record at Duncan's rate: kT Vx/(2r) = 4 kap eta kT Vx (grows with "
+   "measurement strength: sharper knowledge costs proportionally more free energy)",
+   zero(kB_ * T_ * duncan - 4 * kap * eta * kB_ * T_ * Vx))
+
+print("\nAll checks passed.")

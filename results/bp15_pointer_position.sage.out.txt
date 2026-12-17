@@ -1,0 +1,49 @@
+======================================================================
+bp15_pointer_position.sage  (DT-Bayesian-plus: deriving P2)
+======================================================================
+
+[Q1] Position couplings select position: the commutant of f(x) is the functions of x
+  [PASS] f(x) takes distinct values on the grid (a generic position coupling)
+  [PASS] commutant of f(x) has dimension 6 = n and contains only diagonal (position) operators
+  [PASS] lattice momentum does not commute with f(x) (||[f, p]|| = 49.22): momentum states are disturbed
+
+[Q2] Predictability sieve: the coherent state is the most predictable
+  [PASS] period-averaged <dx^2> = (lam^2/4)(s^2 + s^-2)
+  [PASS] (s^2 + s^-2) - 2 = (s - 1/s)^2 >= 0: minimal (= lam^2/2) iff s = 1, the coherent state
+  [PASS] d(1 - Tr rho^2)/dt = 4 D <dx^2> / hbar^2 for pure states under -D[x,[x,rho]]/hbar^2 (Fock space, squeezed states; max dev 3.5e-17)
+  squeeze/angle scan (17 x 7): minimum at r = 0.00; coherent S_lin(T) = 0.00126 (weak-D prediction 0.00126)
+  [PASS] exact Gaussian evolution over a period: linear entropy minimal at r = 0 (coherent), matching 4 D (lam^2/2) T within 1 percent
+  1 g on a 1 Hz pendulum       coherent width sqrt(hbar/m w) = 1.3e-16 m
+  dust 1e-14 kg, 1 kHz trap    coherent width sqrt(hbar/m w) = 1.3e-12 m
+  electron, 1 THz trap         coherent width sqrt(hbar/m w) = 4.3e-09 m
+
+[Q3] Scattering reads position: isotropic decoherence factor 1 - sin(k dx)/(k dx)
+  [PASS] <exp(i k n.dx)> over directions = sin(u)/u (u = k dx); the sine part averages to 0
+  [PASS] decoherence per event 1 - sin(u)/u = u^2/6 + O(u^4) (zero on the diagonal x = x')
+  [PASS] and saturates at 1 for k dx >> 1 (one scattering event resolves the position)
+
+[Q4] Lattice: position-dependent couplings einselect position
+  time-averaged system entropy: position states 0.424-0.546, momentum states 2.518-2.533, random 2.261-2.367
+  [PASS] every position eigenstate produces less entropy than every momentum eigenstate (max 0.546 < min 2.518)
+  [PASS] and less than every random state: the einselected (pointer) basis is position
+
+[Q5] Stern-Gerlach: a spin measurement is a position reading after reversible evolution
+  [PASS] Heisenberg solution for H = p^2/2m - Fz sigma_z z: dz/dt = p/m, dp/dt = Fz sigma_z; branch separation z(+1) - z(-1) = Fz t^2 / m
+  t =  2.0   branch overlap |<dn|up>| = 8.21e-02
+  t =  4.0   branch overlap |<dn|up>| = 1.13e-07
+  t =  6.0   branch overlap |<dn|up>| = 1.40e-16
+  t =  8.0   branch overlap |<dn|up>| = 2.14e-16
+  t = 10.0   branch overlap |<dn|up>| = 2.06e-16
+  t = 12.0   branch overlap |<dn|up>| = 2.70e-16
+  <z> of the up branch at t = 12: 36.0000 (F t^2 / 2m = 36.0000)
+  [PASS] split-step packets (reversible, norm kept to 2e-13): <z_up> = F t^2/2m within 1e-6
+  [PASS] branch overlap falls to machine precision (< 1e-12 from t = 6 on): the spin record is now in position
+  [PASS] Bayes on the position reading z > 0: P = |a|^2 = 0.7 (Born) and posterior = |up><up| (Luders, bp2)
+
+Ontic vs epistemic: the pointer basis is ONTIC (selected by the world's position-
+  dependent couplings, whoever is watching); the reading of a position and the Bayes update
+  on it are EPISTEMIC (the knower's). P2 is now: route 3 makes every coupling a function of
+  position, so position is the einselected pointer, and any other observable is read as
+  position after a reversible (P = 0) coupling, as in Stern-Gerlach.
+
+All checks passed.

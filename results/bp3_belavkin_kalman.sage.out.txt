@@ -1,0 +1,55 @@
+======================================================================
+bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
+======================================================================
+
+[K1] The quantum filter is a Bayes filter on the Wigner function
+  [PASS] Moyal sanity: x * p - p * x = i hbar
+  [PASS] Moyal sanity: associativity on a test triple
+  [PASS] -(i/hbar)[H, rho]  ->  Poisson bracket {H, W} exactly, for ANY quadratic H (Liouville flow)
+  [PASS] -kap [x,[x,rho]]  ->  kap hbar^2 d^2W/dp^2: momentum diffusion D_ba/2 with D_ba = 2 kap hbar^2
+  [PASS] x rho + rho x  ->  2 x W exactly (the measurement acts on W by multiplication, like a likelihood)
+  [PASS] sqrt(2 kap eta)(x rho + rho x - 2<x> rho) dW = (x - <x>) W r^-1 (dy - <x> dt): the Bayesian innovation term with measurement noise r = 1/(8 kap eta)
+  => the Belavkin SME, in Wigner form, is the Kushner-Stratonovich equation of the classical
+     system dx = (dH/dp) dt, dp = -(dH/dx) dt + sqrt(D) dB, observed as dy = x dt + sqrt(r) dV,
+     with D = 2 kap hbar^2 (+ any classical force noise q). The rule is Bayes; the object
+     updated is a quasi-probability (Wigner W may be negative): 'Bayesian-plus'.
+
+[K2] Gaussian closure: the moment equations ARE the Kalman-Bucy filter
+  [PASS] covariances are deterministic (dW coefficient of Vx, C, Vp vanishes)
+  [PASS] covariance drift = Riccati A P + P A^T + Q - P H^T H P / r, Q = diag(0, 2 kap hbar^2 + q)
+  [PASS] mean: d mu = A mu dt + (P H^T / r)(dy - <x> dt), i.e. Kalman gain K = P H^T / r
+
+[K3] Independent check: density-matrix SME (Fock basis) vs the Kalman filter
+  initial: displaced thermal state, nbar = 0.5, det P = 1.0000, purity = 0.5000
+  t = 3.0: SME means [-0.6376 -1.2802], Kalman means [-0.6348 -1.2741]
+            max |mean diff| = 6.15e-03, max |cov diff| = 8.16e-04
+  [PASS] SME and Kalman means agree along the same noise path (< 2e-2)
+  [PASS] SME and Kalman covariances agree (< 2e-2)
+  t = 3.0: det P = 0.2544 (hbar^2/4 = 0.25), purity = 0.9913
+  [PASS] the mixed belief purifies: det P -> hbar^2/4 and purity -> 1 (eta = 1)
+
+[K4] The knowledge floor: det P -> r D >= hbar^2/4
+  [PASS] d(det P)/dt = Vx (D - det P / r) for ANY quadratic H (Hamiltonian flow has tr A = 0)
+  [PASS] fixed point det P = r D = hbar^2/(4 eta) + q r
+  [PASS] so det P* >= hbar^2/4 (eta <= 1, q >= 0): equality iff eta = 1 and q = 0 (a pure state)
+  [PASS] classical Bayes (hbar = 0, q = 0): d(det P)/dt = -det P Vx / r -> 0, perfect knowledge allowed
+  => the Hamiltonian (P = 0, reversible) predict step never changes the belief's phase-space
+     area; only noise and data do. Data shrink it; back-action refills it; they balance at
+     the uncertainty principle. The floor is a dynamical fact of the filter, not a postulate.
+
+[K5] Classical limit (Paper B) and the standard quantum limit
+  [PASS] random walk: P' = q - P^2/r has exactly one positive fixed point, P* = sqrt(q r)
+  [PASS] it is stable: d(P')/dP = -2 P*/r < 0
+  [PASS] steady gain K = P*/r = sqrt(q/r) = Paper B's k2 = sqrt(q_d/r)
+  [PASS] imprecision x back-action: r x D_ba = hbar^2/(4 eta) >= hbar^2/4
+  [PASS] free-mass added noise: dS/dkap = 0 at kap* = m Omega^2 / (4 hbar sqrt(eta)); d2S/dkap2 = 1/(4 kap^3 eta) > 0
+  [PASS] minimum S = hbar/(m Omega^2 sqrt(eta)) (the SQL at eta = 1); AM-GM: S >= 2 sqrt(r D_ba)/(m Omega^2)
+
+[K6] Information books balance; the price of the update
+  [PASS] belief entropy rate dS_b/dt = (1/2) d ln det P / dt = inject - duncan (noise in, data out)
+  [PASS] at the floor det P = r D the two balance exactly: Duncan's information rate = noise entropy rate
+  Landauer price of erasing the record: >= kT x (information rate in nats) = 4.14e-21 W per nat/s at 300 K
+  (context, not a check: kT ln 2 per bit = kT per nat; Paper A row 3 F - F_eq = kT KL; CP6)
+  [PASS] Landauer power for erasing the record at Duncan's rate: kT Vx/(2r) = 4 kap eta kT Vx (grows with measurement strength: sharper knowledge costs proportionally more free energy)
+
+All checks passed.

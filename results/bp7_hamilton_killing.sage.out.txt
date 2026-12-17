@@ -1,0 +1,36 @@
+======================================================================
+bp7_hamilton_killing.sage  (DT-Bayesian-plus, stage S6b: linearity)
+======================================================================
+
+[S1] Symplectic structure from P = 0 mechanics: (rho, phi = S/hbar) are conjugate
+  [PASS] rho_i' = +dH/dphi_i (both sites)
+  [PASS] phi_i' = -dH/drho_i (both sites)
+  => Schrodinger = Hamilton's equations with conjugate pair (rho, phi); in Hamilton-Jacobi
+     ensemble mechanics (rho, S) are conjugate, so phi = S/hbar (London, (iii)) carries the
+     P = 0 symplectic structure into the state space.
+
+[S2] Killing from the second law
+  bp6 [C1] + bp5 [F6] (Lean reversible_isometry): kT KL never increases under physical maps, so
+  a reversible map (inverse also physical) preserves distinguishability: an isometry of the
+  state metric, which bp5b/bp6 identify as Fubini-Study. Reversible flows are Killing flows.
+
+[S3] Hamilton-Killing flows on the Bloch sphere (intrinsic, CP^1)
+  10 candidate generators; singular values of the Killing system: smallest [7.21676805 0.         0.         0.         0.         0.        ]
+  [PASS] nullity 5 = {1, nx, ny, nz} + the constant nx^2 + ny^2 + nz^2 = 1
+  [PASS] each linear n_k generates an exact Killing flow (a rigid rotation)
+  [PASS] n_z^2 (a nonlinear expectation, (p0 - p1)^2) does NOT: its flow shears the sphere
+  => HK generators are expectation values <psi|K|psi> (K Hermitian): linear Schrodinger.
+
+[S4] Hamilton-Killing in the flat embedding C^N (Caticha's setting), exact over QQ
+  [PASS] N = 2, degree <= 4 (70 monomials): symplectic + Killing + phase invariance -> dim 5 = 1 + N^2 (constants + Hermitian quadratic forms)
+  [PASS] N = 3, degree <= 4 (210 monomials): symplectic + Killing + phase invariance -> dim 10 = 1 + N^2 (constants + Hermitian quadratic forms)
+  [PASS] N = 2 without phase invariance: dim 9 = 1 + 2N + N^2 (translations appear; excluded by |psi|^2 conservation)
+  [PASS] f = psi^dag K psi gives psi' = -2 i K psi: a LINEAR Schrodinger flow (hbar = 1/2 units)
+
+[S5] Nonlinear Schrodinger violates the second law (cf. Peres 1989)
+  FS distance: start 0.756545; linear flow 0.756545; nonlinear flow 0.911237
+  [PASS] linear (Hamilton-Killing) flow preserves the FS distance (to 1e-10)
+  [PASS] nonlinear |psi|^4 flow is reversible and norm-preserving (back-evolution returns, |psi| = 1)
+  [PASS] but changes the FS distance (by 0.155): it or its inverse increases distinguishability, which DT's second law forbids for a reversible map
+
+All checks passed.

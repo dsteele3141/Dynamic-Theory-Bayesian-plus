@@ -1,0 +1,49 @@
+======================================================================
+bp8_falling_leaf.sage  (DT-Bayesian-plus, classical sector, Interp 25)
+======================================================================
+
+[F1] Fluctuation-dissipation: the P dial forces noise
+  [PASS] stationary <v^2> = D M / (2 gam)
+  [PASS] equipartition <v^2> = kT/M forces D = 2 gam kT / M^2 (Einstein relation)
+  [PASS] D(gamma) = 0 iff gamma = 0: P = 0 motion may be noiseless, P != 0 motion cannot
+
+[F2] Energy budget of the falling plate (APW eqs 6.1-6.7)
+  [PASS] dE/dt = -(drag power) - (torque power) + l_tau Gamma_T |V| w exactly
+  [PASS] P = 0 skeleton (Kirchhoff + lift, no drag, l_tau = 0) conserves energy: dE/dt = 0
+  [PASS] dissipation >= 0: drag power = (CD0 u^2 + CD90 v^2)|V|/2, torque power = CD90 |w| w^2 / 64
+  => the leaf's P != 0 part is its drag: every fall writes entropy into the wake, and by [F1]
+     that coupling also kicks the leaf with thermal noise.
+
+[F3] Lyapunov exponents (Benettin renormalisation, T = 600 after a transient of 100)
+  density 2.7 (chaotic): lambda = 0.175, 0.164;  density 5 (flutter) 0.0020;  density 2 (tumble) 0.0019
+  [PASS] chaotic case: lambda > 0.1 from two initial conditions (e-folding < 10 time units)
+  [PASS] periodic flutter and tumbling: |lambda| < 0.01 (clockwork controls)
+
+[F4] Thermal (FDT) noise ensembles: where does the leaf land?
+  density 2.7, kT/(W l) = 4e-17: landing x mean  -12.327, std 1.213e+01 widths, fall time 305
+  density 2.7, kT/(W l) = 4e-23: landing x mean  -16.544, std 1.101e+01 widths, fall time 303
+  density 5.0, kT/(W l) = 4e-17: landing x mean   -0.137, std 7.304e-08 widths, fall time 132
+  density 5.0, kT/(W l) = 4e-23: landing x mean   -0.137, std 7.304e-11 widths, fall time 132
+  density 2.0, kT/(W l) = 4e-17: landing x mean  -40.450, std 7.367e-06 widths, fall time 150
+  density 2.0, kT/(W l) = 4e-23: landing x mean  -40.450, std 7.367e-09 widths, fall time 150
+  [PASS] chaotic leaf: thermal noise alone spreads the landing point over > 5 widths (macroscopic)
+  [PASS] clockwork controls: spread < 1e-5 widths
+  [PASS] 10^6-fold cut in kT: chaotic spread shrinks by 1.10x (< 2), periodic by 1000x (500-2000)
+
+[F5] The knower as a filter: ensemble Kalman tracking of the falling leaf
+  height    0.0: landing forecast std  15.450 widths, |mean - truth|   6.581 (0.4 sigma)
+  height  -50.0: landing forecast std  10.295 widths, |mean - truth|   5.826 (0.6 sigma)
+  height  -80.0: landing forecast std   5.700 widths, |mean - truth|   9.193 (1.6 sigma)
+  height  -90.0: landing forecast std   3.439 widths, |mean - truth|   3.400 (1.0 sigma)
+  height  -95.0: landing forecast std   0.029 widths, |mean - truth|   0.012 (0.4 sigma)
+  height  -98.0: landing forecast std   0.003 widths, |mean - truth|   0.005 (1.4 sigma)
+  true landing point x = -9.906 widths
+  [PASS] at release (1e-3 knowledge of the start) the landing forecast spans > 5 widths
+  [PASS] the forecast narrows monotonically as the leaf descends (Bayesian updating on each frame)
+  [PASS] 80% of the way down it is still > 1 width wide (finite horizon)
+  [PASS] 2 widths above the ground it has collapsed to < 0.05 widths around the truth
+  [PASS] calibrated: |mean - truth| < 3 sigma at every checkpoint
+  => the landing point is a posterior that sharpens only as the event approaches: point
+     prediction is a limit reached when the remaining time is short against 1/lambda.
+
+All checks passed.

@@ -1,0 +1,40 @@
+======================================================================
+bp5b_fubini_study_n.sage  (DT-Bayesian-plus, stage S5b, N > 2)
+======================================================================
+
+[N1] Real slice and phase symmetries
+  [PASS] N = 4: (1/4) sum dp^2/p = sum da^2 (a = sqrt p): the real slice is the unit-sphere octant
+  [PASS] conjugation phi -> -phi flips any dp dphi term (gx dp dphi -> -gx dp dphi): an isometry forces gx = 0
+  => g = (1/4) Fisher (real slice) + G(p)(dphi, dphi); G does not depend on the phases
+     (phase translations are isometries, identification (iii)).
+
+[N2] Faces fix G on the boundary only
+  [PASS] N = 3: Var_p(dphi) = sum_{i<j} p_i p_j (dphi_i - dphi_j)^2 (given sum p = 1)
+  [PASS] N = 4: same identity
+  [PASS] on each face (q1 = 0, q2 = 0 or q3 = 0) G_alt = G_FS: every sub-bit is still the Bloch sphere
+  [PASS] and on the real slice (dphi = 0) both vanish: Fisher, phases, conjugation and faces do NOT fix G
+
+[N3] Subspace homogeneity supplies U(N)
+  [PASS] N = 3: sub-bit SU(2)s + phases close on a Lie algebra of dimension 9 = N^2 = dim u(N)
+  [PASS] N = 4: sub-bit SU(2)s + phases close on a Lie algebra of dimension 16 = N^2 = dim u(N)
+  [PASS] N = 5: sub-bit SU(2)s + phases close on a Lie algebra of dimension 25 = N^2 = dim u(N)
+
+[N4] The invariant metric is unique up to scale
+  [PASS] N = 2: U(1)-invariant symmetric forms on the tangent space R^2: dimension 1 (unique metric up to scale)
+  [PASS] N = 3: U(2)-invariant symmetric forms on the tangent space R^4: dimension 1 (unique metric up to scale)
+  [PASS] N = 4: U(3)-invariant symmetric forms on the tangent space R^6: dimension 1 (unique metric up to scale)
+  [PASS] N = 5: U(4)-invariant symmetric forms on the tangent space R^8: dimension 1 (unique metric up to scale)
+  => with subspace homogeneity the metric must be U(N)-invariant, hence Fubini-Study;
+     its scale is set by any sub-bit (bp5: K = 4, Fisher normalisation).
+
+[N5] Check: Fubini-Study is Givens-invariant, the rival is not
+  10 random (state, tangent, Givens): max FS change 8.9e-16; min rival change 3.79e-03
+  [PASS] Fubini-Study is invariant under sub-bit rotations (to 1e-12)
+  [PASS] the face-compatible rival G_alt changes under every sampled sub-bit rotation (> 1e-6)
+
+[N6] Born rule for every N from geodesic length
+  12 random pairs (N = 3, 4): max |cos^2(L_geodesic) - |<chi|psi>|^2| = 3.2e-09
+  [PASS] cos^2 of the Fubini-Study geodesic length = |<chi|psi>|^2 for N = 3, 4 (Born rule, < 1e-6)
+  [PASS] perturbed paths are never shorter (the straight path is the geodesic)
+
+All checks passed.

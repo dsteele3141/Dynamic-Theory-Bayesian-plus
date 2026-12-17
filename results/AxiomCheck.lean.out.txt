@@ -1,0 +1,9 @@
+================================================================
+AXIOM FOOTPRINT  (collectAxioms over all theorems/defs)
+================================================================
+Theorems + defs scanned under `DTWilliams`: 109
+Axioms used (union): [propext, Classical.choice, Quot.sound]
+Declarations depending on sorryAx: 0
+RESULT: PASS -- every theorem rests only on Lean's standard axioms;
+        no sorryAx anywhere in the footprint.
+================================================================

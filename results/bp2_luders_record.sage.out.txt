@@ -1,0 +1,39 @@
+======================================================================
+bp2_luders_record.sage  (DT-Bayesian-plus, stage S2)
+======================================================================
+
+[L1] Premeasurement is P = 0 (reversible)
+  [PASS] U = P0 (x) I + P1 (x) X is unitary
+  [PASS] entropy of system + pointer unchanged by the premeasurement (mixed input)
+
+[L2] The record is P != 0: entropy is produced
+  [PASS] tracing the environment = dephasing the pointer
+  pure input, p = (0.028, 0.972): S(S+pointer) 0.0000 -> 0.1279, H(p) = 0.1279, S(env) = 0.1279
+  [PASS] entropy of system + pointer rises from 0 to H(p): the record is written at P != 0
+  [PASS] the environment holds the same H(p) (whole S + pointer + env stays pure)
+
+[L3] Bayes on the record = the Luders rule
+  20 random mixed states: max |posterior - Luders| = 0.0e+00, max |p_k - Tr(P_k rho)| = 0.0e+00
+  [PASS] conditioning on the classical record gives P_k rho P_k / Tr(P_k rho) exactly
+  [PASS] with probability Tr(P_k rho) (Born, as derived in bp5/bp5b/bp6)
+  [PASS] coherence inside the degenerate outcome survives (|rho_12| up to 0.42): Luders, not von Neumann
+
+[L4] The record makes the update irreversible
+  fidelity after U^dag: before record 1.000000, after record 0.700182, p0^2 + p1^2 = 0.700182
+  [PASS] before the record (P = 0 only) the premeasurement is undone exactly
+  [PASS] after the record the fidelity is p0^2 + p1^2 < 1: the entropy record cannot be undone at P = 0
+
+[L5] Books balance: entropy written = information gained = average KL of the update
+  H(p) = 0.476852, I(S:pointer) = 0.476852, average KL(posterior||prior) = 0.476852
+  [PASS] mutual information I(S:pointer) = H(p) = entropy written
+  [PASS] = average KL of the Bayesian update of the record (Paper A: price kT KL on average)
+  Landauer: resetting the pointer costs >= kT H(p) = kT x 0.4769 nats (CP6)
+
+[L6] Continuous route: weak measurement is a martingale, giving Luders + Born
+  [PASS] Kraus M_pm = sqrt((I pm eps sigma_z)/2): outcome probabilities (1 pm eps z)/2 sum to 1
+  [PASS] posterior <sigma_z> is a martingale: p+ z+ + p- z- = z (Bayes conserves the expected belief)
+  4000 trajectories, 300 weak steps: 1.000 collapsed; fraction at |0> = 0.6943 vs (1 + z0)/2 = 0.7000
+  [PASS] weak updates drive every trajectory to an eigenstate (> 99 percent collapsed)
+  [PASS] and the fraction at |0> matches Born's (1 + z0)/2 = Tr(P0 rho) within 3 sigma
+
+All checks passed.

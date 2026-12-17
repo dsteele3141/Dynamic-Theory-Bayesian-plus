@@ -1,0 +1,36 @@
+======================================================================
+bp16_em_pointer.sage  (DT-Bayesian-plus: electromagnetism and the pointer)
+======================================================================
+
+[G1] Goppert-Mayer: minimal coupling p.A is a position coupling -q x E in disguise
+  [PASS] i hbar psi_t - [(p - qA)^2/2m + V] psi = exp(i q x A/hbar) x {i hbar phi_t - [p^2/2m + V - q x E] phi}: velocity gauge <=> length gauge, exactly
+  [PASS] kinetic momentum: (p - qA) psi = exp(i q x A/hbar) p phi (gauge-invariant)
+  position density |psi|^2 = |phi|^2 since the gauge map is a position-dependent phase (checked numerically in [G2])
+  [PASS] canonical momentum is NOT invariant: p psi = exp(i q x A/hbar)(p phi + q A phi) -- shifted by qA, so it is gauge-dependent and cannot be a pointer
+
+[G2] Numerical: a driven charge in a well, both gauges (hbar = m = q = 1)
+  dt = 0.004: max |rho_v - rho_l| = 6.39e-07;  <p_can>: velocity -1.34922, length -0.92178; A(t) = -0.42744
+  dt = 0.002: max |rho_v - rho_l| = 1.60e-07;  <p_can>: velocity -1.34922, length -0.92178; A(t) = -0.42744
+  <x>(t = 7.3) = 0.6292 (the charge is driven)
+  [PASS] position densities agree in both gauges (max dev 1.6e-07 at dt = 0.002), and the gap falls as dt^2 (ratio 4.00): it is splitting error only
+  [PASS] canonical momenta differ by exactly the shift: <p>_vel - <p>_len = A(t) (-0.42744 vs -0.42744); the kinetic momentum <p - A>_vel = <p>_len
+
+[G3] The field's pointer: coherent states survive photon loss
+  coherent |2>     purity at kappa t = 0.1, 0.3, 1.0: 1.000000 1.000000 1.000000
+  Fock |4>         purity at kappa t = 0.1, 0.3, 1.0: 0.530838 0.319993 0.285093
+  cat |2> + |-2>   purity at kappa t = 0.1, 0.3, 1.0: 0.609334 0.508240 0.501743
+  [PASS] a coherent state stays pure under loss (purity 1 - 5e-13): the field's pointer states are coherent states, i.e. classical field values
+  [PASS] Fock and cat states of the same mean energy lose purity (< 0.75 at kappa t = 0.3)
+
+[G4] Beyond the dipole limit (print)
+  magnetic-dipole / electric-dipole coupling for atoms ~ v/c ~ alpha = 0.0073;
+  multipole corrections ~ (size / wavelength): 0.1 nm / 500 nm = 2e-04.
+  Aharonov-Bohm: the phase q Phi/hbar depends only on how a position-space path winds round
+  the flux -- a function of position histories -- so it shifts interference but selects no
+  other pointer. Zeeman mu.B(x) couplings are position-dependent through B(x): Stern-Gerlach (bp15).
+
+Ontic vs epistemic: gauge freedom is a freedom in the DESCRIPTION; the position density and
+  kinetic momentum are the ontic, gauge-invariant quantities, and position is what the
+  world's couplings record. Which gauge a knower calculates in is epistemic bookkeeping.
+
+All checks passed.

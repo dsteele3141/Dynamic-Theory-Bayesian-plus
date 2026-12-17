@@ -1,0 +1,37 @@
+======================================================================
+bp10_gravitational_chaos.sage  (DT-Bayesian-plus, classical sector, Interp 25)
+======================================================================
+
+[G1] Kepler two-body: integrable, separation grows linearly (period shear)
+  [PASS] Kepler's third law omega = sqrt(GM) a^(-3/2) gives d omega/d a = -(3/2) omega / a (shear, no stretching)
+  velocity offset 1e-8: separation after 10, 100, 1000 orbits = 2.06e-05, 2.06e-04, 2.06e-03 (slope 0.999)
+  [PASS] Kepler separation is linear in time (log-log slope 0.95-1.05): clockwork
+
+[G2] Figure-eight three-body orbit (Chenciner-Montgomery): stable, power-law separation
+  offset 1e-8: separation at t = 60, 600, 1800 (~280 periods) = 1.07e-06, 1.27e-05, 4.66e-05 (slope 1.11); |dE/E| 3.6e-11
+  [PASS] figure-eight: power-law growth (slope < 1.5), amplification < 1e5 over ~280 periods
+
+[G3] Pythagorean three-body problem (masses 3, 4, 5 released from rest): chaos, then escape
+  offset 1e-10 in x1: separation at t = 15, 36, 50, 64 = 3.9e-10, 5.6e-07, 1.2e-03, 2.1e+00; finite-time lambda 0.37
+  [PASS] energy conserved to 1e-9 through the close encounters (|dE/E| = 6.5e-10)
+  [PASS] a 1e-10 offset is amplified > 1e9 by t = 64 (finite-time lambda > 0.2): gravitational chaos
+  t = 70: (4,5) separation 0.12, binding energy -18.19; body 3 at distance 28.7 from the binary
+  [PASS] final state: bound (4, 5) binary (E < 0) and body 3 escaping (> 5 from it): Szebehely-Peters
+
+[G4] Henon-Heiles: a star in a galactic potential; one energy, chaotic and regular orbits
+  E = 1/8: orbit A (y0 = -0.1) lambda = 0.0544;  orbit B (y0 = 0.3) lambda = 0.0002
+  [PASS] same galaxy, same energy: orbit A chaotic (lambda > 0.03), orbit B regular (lambda < 0.005)
+  orbit A with noise eps = [1e-06, 1e-09, 1e-12]: horizon (spread 0.1) t* = [422.3, 497.5, 603.1]; slope 13.1 vs 1/lambda = 18.4
+  [PASS] chaotic orbit: t* grows as ln(1/eps)/lambda (slope within 35% of 1/lambda)
+  orbit B, spread at t = 1500: eps 1e-6 -> 9.00e-04, 1e-9 -> 8.98e-07
+  [PASS] regular orbit: no horizon, spread linear in eps (ratio 1002 vs 1000)
+
+[G5] Horizon estimates t* = ln N / (2 lambda) (print only; inputs are assumptions)
+  Earth: N = M v^2 / kT_CMB = 1.4e+56; Laskar Lyapunov time 5 Myr -> t* = 323 Myr vs age 4600 Myr
+  Sun-like star, Henon-Heiles orbit A (time unit 37 Myr), 10^4 K floor: N = 7.0e+59 -> t* = 46 Gyr vs 13.8
+  => even at a thermal floor the inner planets' phases are unpredictable beyond ~0.3 Gyr, well
+     inside the Solar System's age; a weakly chaotic stellar orbit stays effectively deterministic
+     at that floor (real encounters with other stars are far larger noise). The deterministic
+     limit is quantitative: ln N / (2 lambda) against the time of interest.
+
+All checks passed.

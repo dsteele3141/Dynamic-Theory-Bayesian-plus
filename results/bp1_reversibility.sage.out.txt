@@ -1,0 +1,49 @@
+======================================================================
+bp1_reversibility.sage  (DT-Bayesian-plus, stage S1)
+======================================================================
+
+[R1] Classical reversible maps are permutations
+  [PASS] n = 2 (441 grid maps): the only stochastic maps with stochastic inverses are identity and swap
+  [PASS] n = 3: all 6 permutation matrices are reversible (inverse stochastic)
+  [PASS] n = 3: a mixing (doubly stochastic, non-permutation) map has an inverse with negative entries
+
+[R2] No continuous one-parameter group in a finite group
+  [PASS] S2: g^|G| = e for all 2 elements, so phi(t) = phi(t/|G|)^|G| = e for every t
+  [PASS] S3: g^|G| = e for all 6 elements, so phi(t) = phi(t/|G|)^|G| = e for every t
+  [PASS] S4: g^|G| = e for all 24 elements, so phi(t) = phi(t/|G|)^|G| = e for every t
+  => reversible (entropy-free) dynamics on a finite classical state space is frozen.
+
+[R3] Classical motion costs entropy; the infinite-capacity escape
+  [PASS] example path passes p = 1/2 at t = 1/2 (IVT, general in Lean classical_path_mixes)
+  [PASS] entropy there is ln 2 (the uniform mixture): pure -> maximally mixed on the way
+  [PASS] escape: Hamilton's equations for any quadratic H give tr A = 0 (Liouville: reversible, yet points move)
+  => the argument needs FINITE capacity. In DT that is the quantum condition (gateway 5).
+
+[R4] The qubit moves continuously, reversibly, with zero entropy
+  [PASS] U(t) = exp(-i sigma_x t/2) is unitary for all t
+  [PASS] U(t) solves dU/dt = -(i/2) sigma_x U (continuous one-parameter group)
+  [PASS] |0> -> |1> at t = pi (up to phase): pure states are connected
+  [PASS] purity Tr rho(t)^2 = 1 for all t: entropy 0 throughout the motion
+  [PASS] a mixed state's spectrum (hence von Neumann entropy) is invariant: reversible
+
+[R5] P != 0: dephasing turns the same motion into an entropy-producing classical one
+  [PASS] dephased state = diag(cos^2(t/2), sin^2(t/2))
+  [PASS] its entropy at t = pi/2 is ln 2 (maximum): the classical shadow passes the uniform mixture
+  [PASS] entropy > 0 strictly inside (0, pi) (sampled t = pi/6, pi/3, 2pi/3, 5pi/6)
+  => the same continuous motion is entropy-free at P = 0 and writes entropy at P != 0.
+
+[R6] Local tomography selects the complex numbers
+  [PASS] complex (f = 2): K(N) = N^2 and K(N M) = K(N) K(M) identically
+  [PASS] real (f = 1): K(NM) - K(N)K(M) = NM(N-1)(M-1)/4 > 0 (composites have global parameters)
+  [PASS] quaternionic (f = 4): K(N)K(M) - K(NM) = 2NM(N-1)(M-1) > 0 (local parameters exceed the composite)
+  [PASS] numerically for N, M = 2..6: equality only for f = 2
+  [PASS] bit state spaces are balls of dimension K(2) - 1 = 2 (real), 3 (complex), 5 (quaternionic)
+
+[R7] DT identification (iii): the imaginary gauge coupling gives a compact phase
+  [PASS] phi = i alpha: |exp(i oint alpha)| = 1 for every real loop integral (U(1), norm-preserving)
+  [PASS] phi = alpha (real): |exp(oint alpha)| = exp(oint alpha) != 1 for oint alpha != 0 (R+, norm not conserved)
+  [PASS] single-valuedness on a loop (oint = 2 pi N) is possible only for the compact phase
+  => (iii) makes the reversible gauge group U(1): with complex amplitudes, [R6] then makes
+     composites locally tomographic automatically, instead of adopting local tomography.
+
+All checks passed.

@@ -1,0 +1,58 @@
+======================================================================
+bp18_homeostat_worked.sage  (DT-Bayesian-plus: bp3 <-> Paper B homeostat)
+======================================================================
+
+[H1] Paper B's Riccati equation, solved exactly
+  [PASS] A P + P A^T - P C^T C P / r + diag(q_x, q_d) = 0 for the closed form (all entries)
+  [PASS] (2,2) entry is bp3 K5's random-walk Riccati q - P^2/r = 0 with P12 in place of P
+  [PASS] gains K = P C^T / r = (k1, k2) with k2 = sqrt(q_d/r) whatever a and q_x
+  Paper B loop (a = 0.2, l = 1, q_x = r = 0.01, q_d = 0.05): k1 = 2.148, k2 = 2.236
+  [PASS] reproduces Paper B's k1 = 2.148, k2 = 2.236
+  [PASS] the solution is the stabilising one: P positive definite and A - K C Hurwitz
+
+[H2] The Kalman controller is PI
+  [PASS] U(s)/Y(s) equals Paper B Eq. (Atf)
+  [PASS] integral gain k_i = lim s(-U/Y) = k2 (a+l)/(a+l+k1) (Paper B Eq. Aki)
+  [PASS] fast plant: k_i / k2 -> 1 as a -> oo (Paper B V1, integral gain = believed volatility)
+
+[H3] A deterministic belief about the load leaves an offset
+  [PASS] q_d > 0 (k2 != 0): the steady state is x = 0 and d_hat = d (exact rejection)
+  [PASS] q_d -> 0 (k2 = 0, d_hat stuck at 0): offset x = d (a+l+k1)/(a(a+l+k1) + l k1) != 0
+  step load d = 1, t = 60: x = -1.40e-14 with q_d = 0.05; x = 1.6505 with q_d = 0 (predicted 1.6505)
+  [PASS] simulation: offset -> 0 with the volatile belief, -> the predicted value with the deterministic one
+
+[H4] Calibration kappa = Var(d - d_hat) / P22 (Paper B Eq. Akappa)
+  kappa = 6.80 (q_d/10), 1.00 (q_d), 0.34 (10 q_d)
+  [PASS] reproduces Paper B: kappa = 6.80, 1.00, 0.34
+  closed-loop Monte Carlo (64 loops, t = 300, true load a random walk): kappa = 1.019
+  [PASS] calibrated loop: Monte Carlo kappa within 5% of 1
+
+[H5] The price of regulation: Duncan rate and Landauer
+  [PASS] Duncan's information rate P11/(2r) = k1/2
+  [PASS] P22 x rate = q_d + P12 q_x/(2r) - a k1 P12/2 (exact)
+  [PASS] a = q_x = 0: P22 x rate = q_d exactly (cp28's P x rate = q/2, for a load behind an integrator)
+  Paper B loop: P22 = 0.0525, rate = 1.074 nats per unit time, product 0.0564 vs q_d = 0.05
+  [PASS] finer senses (r -> 0): load error P22 -> 0 while the rate -> oo, so the Landauer power kT q_d / P22 diverges
+  ontic: the load volatility q_d (noise in the body and its world); epistemic: the estimate
+  and its error P22; the record is written at rate k1/2 and costs >= kT per nat (CP6).
+
+[H6] Worked case: glucose and the beta-cell mass (Topp et al. 2000, Table 1)
+  [PASS] beta-cell growth rate phi(G) = -d0 + r1 G - r2 G^2 vanishes at G* = 100 and 250, independent of S_I (the integrator's set point)
+  baseline beta = 300.0 mg; S_I halved: with mass fixed G = 132.9 mg/dl; with the integrator beta -> 600.0 mg and G -> 100
+  [PASS] S_I halved: fixed mass gives G = 132.9 (Paper B M5); the integrator doubles beta and returns G to 100
+  linearised: d ln beta/dt = phi'(100) (G - 100), phi'(100) = 3.6e-04; lambda_B = 0.0142 /day
+  [PASS] integral gain lambda_B = phi'(100)|dG/d ln beta| = 0.0142 /day (Paper B V3)
+  full Topp model, S_I halved at t = 0: peak G = 132.6, G(2000 d) = 100.000 mg/dl
+  [PASS] full model: glucose rises towards the fixed-mass value, then the mass integrates it back to 100
+  Bayesian-plus reading (V3, print): k_i = k2 = sqrt(q_d/r) for this fast plant, so the believed
+  drift time of insulin resistance is sqrt(r/q_d) = 1/lambda_B = 70 days; the loop takes in about
+  lambda_B/2 = 0.0071 nats/day = 0.0103 bit/day about its load (Duncan, scalar random walk), whose
+  Landauer price kT ln 2 per bit is negligible beside the metabolic cost of the cells: the
+  information bound is a floor, not the budget.
+
+Ontic vs epistemic: the load and its volatility, the noise in the senses and the glucose
+  dynamics are ontic; the estimate, its covariance, kappa and the believed drift time are
+  epistemic. A body that took its world to be deterministic (q_d = 0) would carry no integral
+  action and keep every sustained load as an offset: determinism is the failing limit.
+
+All checks passed.

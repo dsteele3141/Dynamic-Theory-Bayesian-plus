@@ -1,0 +1,39 @@
+======================================================================
+bp12_finite_information.sage  (DT-Bayesian-plus, Interps 25-26)
+======================================================================
+
+[I1] T > 0 always: unattainability and the zero-point floor
+  [PASS] paramagnet entropy depends only on B/T (B dS/dB + T dS/dT = 0): isentropic steps keep B/T fixed
+  => each demagnetisation B1 -> B2 maps T -> T B2/B1: T_n = T0 (B2/B1)^n > 0 for every n
+     (Nernst unattainability; a system with S(0) > 0 classical statistics would not obey it).
+  [PASS] quantum FDT noise (hbar w/2) coth(hbar w/2kT) -> hbar w/2 as T -> 0 (zero-point floor > 0)
+  [PASS] and -> kT at high temperature (classical FDT, bp8 [F1])
+
+[I2] Chaos consumes information; finite information means a finite window
+  [PASS] doubling map, exact rationals: states agreeing to I = 40 bits stay within 2^-(I-n) for n < I
+  [PASS] ... and differ by O(1) (= 1/2) at step I: one bit consumed per step (lambda = ln 2)
+  float64 doubling map, 100 random starts: collapses to exactly 0 after 40-53 steps
+  [PASS] a 53-bit deterministic simulation runs out of information: every run hits 0 within 60 steps
+  rotation, I = 16 bits: phase error at n = 2^12, 2^16 - 1, 2^16: 1/64, 65535/262144, 1/4
+  [PASS] integrable rotation: error grows linearly, < 1/4 until n = 2^I and = 1/4 at n = 2^I (window 2^I)
+  => with I bits, a chaotic orbit is predictable for ~ I ln2 / lambda, an integrable one for ~ 2^I:
+     both finite. Determinism for all time needs infinitely many bits of the initial state.
+
+[I3] Bekenstein: the information ceiling is the entropy
+  [PASS] Bekenstein bound 2 pi R E/(hbar c) for a black hole equals S_BH/k exactly (saturated)
+  leaf (R = 2.5 cm, m = 0.2 g): I_max = 1.3e+38 bits -> chaotic window <= I ln2/lambda = 5e+38 time units
+  thermal floor (bp8): only ~ln(N)/2 = 19 nats usable -> window ~110 units: the practical limit
+  observable universe: ~1e122 bits: every chaotic subsystem has a finite window in principle.
+
+[I4] Bell/CHSH: a deterministic layer under quantum outcomes must be non-local
+  [PASS] all 16 local deterministic strategies: max |CHSH| = 2 (exact enumeration)
+  [PASS] singlet at angles (0, pi/2; pi/4, -pi/4): |CHSH| = 2 sqrt 2 > 2 (Tsirelson)
+  => quantum randomness cannot be ignorance of LOCAL deterministic variables; a deterministic
+     substrate must be non-local (Bohm) or 'superdeterministic', and with [I2]-[I3] it would also
+     need more information than any region can hold.
+
+  => Irreducible for every physical observer (third law + FDT) and for every finite-information
+     description (Bekenstein + chaos); only an untestable non-local, infinite-information layer
+     remains logically open.
+
+All checks passed.

@@ -1,0 +1,45 @@
+======================================================================
+bp5_fisher_fubini_study.sage  (DT-Bayesian-plus, stage S5)
+======================================================================
+
+[F1] DT's stability metric is the Fisher metric
+  [PASS] Fisher metric sum p d_a log p d_b log p = Cov(T) = Hess log Z (natural coordinates)
+  [PASS] Legendre: grad_theta S = -J^T theta, i.e. dS/d eta = -theta (entropy's dual coordinate)
+  => Hess_eta(-S) = d theta/d eta = J^-1 = Fisher^-1 in natural coordinates
+     = Fisher metric in the extensive (eta) coordinates: J^-T Fisher J^-1 = Fisher^-1.
+  [PASS] Fisher pulled back to eta: J^-T F J^-1 = F^-1 (so the entropy Hessian IS Fisher in eta)
+  => with H = -Hess_eta S = Fisher^-1, Einstein's covariance k H^-1 (stability_fluctuations [A])
+     is k Fisher = k Cov(T): DT's stability metric / k IS the Fisher metric.
+  [PASS] KL(p_theta || p_theta+eps d) = (eps^2/2) d.F.d + O(eps^3): kT KL (Paper A) has curvature kT F
+
+[F2] The sqrt p map: Fisher geometry is a sphere octant
+  [PASS] (1/4) sum dp^2/p = sum da^2 with a = sqrt p (n = 3): flat metric on the unit sphere sum a^2 = 1
+  [PASS] bit: Fisher distance between the two outcomes = int_0^1 dp/(2 sqrt(p(1-p))) = pi/2
+  [PASS] arc length from outcome 0: s = arccos sqrt(p0) has |ds/dp| = 1/(2 sqrt(p(1-p))), so p0 = cos^2 s
+
+[F3] Fubini-Study = (1/4) Fisher + phase variance
+  [PASS] n = 2: <dpsi|dpsi> - |<psi|dpsi>|^2 = sum da^2 + Var_p(dphi), from complex amplitudes
+  [PASS] n = 3: same split (FS = (1/4) Fisher + phase variance)
+  [PASS] bit: FS = (1/4)(dtheta^2 + sin^2 theta dphi^2): the round sphere of radius 1/2 (Bloch sphere)
+
+[F4] Why a ball: homogeneity + Fisher meridian + U(1) phase force K = 4
+  [PASS] Gaussian curvature of ds^2 + f(s)^2 dphi^2 with f = sin(2s)/2 is K = -f''/f = 4
+  [PASS] homogeneous (K const > 0), smooth pole (f(0) = 0, f'(0) = 1): f = sin(sqrt(K) s)/sqrt(K)
+  [PASS] closing at the other outcome, first zero at the Fisher length pi/2: sqrt(K) pi/2 = pi => K = 4
+  [PASS] with K = 4 the surface is f = sin(2s)/2 = (1/2) sin theta (s = theta/2): exactly [F3]'s Bloch sphere
+  [PASS] K = 0: f = s, f(pi/2) = pi/2 != 0: the surface never closes at the second outcome
+  [PASS] K < 0 (K = -1/4, -1, -4, -9): f = sinh(sqrt(-K) s)/sqrt(-K) > 0 at pi/2: never closes
+  [PASS] f'(0) = c: small circles have circumference/(2 pi radius) -> c, a cone with deficit 2 pi (1 - c); smooth only for c = 1, the compact 2 pi phase period of identification (iii)
+
+[F5] The Born rule for a bit
+  [PASS] meridian state (cos(theta/2), e^(i phi) sin(theta/2)): |<0|psi>|^2 = cos^2(theta/2) = cos^2 s, s = theta/2 the FS distance from |0> ([F3]); so [F2]'s p0 = cos^2 s IS |<0|psi>|^2, for every phase phi
+  20 random pairs: max |cos^2 d_geodesic - |<chi|psi>|^2| = 3.3e-16
+  [PASS] homogeneity transports [F2]: p(chi|psi) = cos^2 d(chi, psi) = |<chi|psi>|^2 for every pair
+  [PASS] identity behind it: cos^2(alpha/2) = (1 + cos alpha)/2 = (1 + n_chi . n_psi)/2
+
+[F6] Counting and isometries
+  counting (statement): N outcomes give (N-1) Fisher + (N-1) phase directions = 2(N-1) =
+  real dim CP^(N-1); the convex hull has dim N^2 - 1 = K(N) - 1 (bp1 [R6]).
+  [PASS] Chentsov monotonicity: a mixing map shrinks the Fisher (Bhattacharyya) distance, a permutation keeps it (reversible maps = isometries)
+
+All checks passed.
