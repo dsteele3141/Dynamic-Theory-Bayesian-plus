@@ -16,7 +16,7 @@
 #                    kernel = fluctuations of T (Einstein-Langevin); N = number of independent
 #                    source quanta (photons, particles, Hawking quanta).
 #   assumption     - Newtonian (weak-field) limit for [E2]; uniform random positions in a ball;
-#                    each Hawking quantum carries ~kT_H for the count in [E4].
+#                    blackbody massless bosons (no greybody factors) for the count in [E4].
 #
 # Results:
 #   [E1] Planck mode: Var(n) = nbar + nbar^2 (particle + wave terms, Einstein 1909); blackbody
@@ -28,8 +28,10 @@
 #   [E3] GR's own chaos: the BKL era map u -> frac(1/u) (Gauss map) has invariant density
 #        1/((1+x) ln 2) and Lyapunov exponent pi^2/(6 ln 2) = 2.373 per era (exact integral; orbit
 #        average): near a cosmological singularity the mean-field equations amplify fluctuations.
-#   [E4] black-hole evaporation: Int c^2 dM / (k T_H) = S_BH / k exactly (first law), so the number
-#        of Hawking quanta is ~ S_BH/k and evaporation is deterministic only up to ~1/sqrt(S_BH).
+#   [E4] black-hole evaporation: Int c^2 dM / (k T_H) = S_BH / k exactly (first law); with the
+#        blackbody mean energy per quantum, pi^4/(30 zeta(3)) kT_H, the number of Hawking quanta is
+#        (30 zeta(3)/pi^4) S_BH/k = 0.370 S_BH/k (exact; before greybody factors), so N is
+#        proportional to S and evaporation is deterministic only up to ~1/sqrt(S_BH).
 
 from sage.all import *
 import numpy as np
@@ -119,18 +121,31 @@ print("     cosmological singularity the mean-field equations themselves amplify
 print("     by e^2.37 per era.")
 
 # ---------------------------------------------------------------------------
-print("\n[E4] Black-hole evaporation: number of Hawking quanta = S_BH / k")
+print("\n[E4] Black-hole evaporation: number of Hawking quanta proportional to S_BH / k")
 G_, M, Mp = var("G_ M Mp", domain="positive")
 kTH = hb * c ** 3 / (8 * pi * G_ * M)
 S_BH = 4 * pi * G_ * k * M ** 2 / (hb * c)
 Nq = integrate((c ** 2 / kTH).subs({M: Mp}), Mp, 0, M)
 ok("Int_0^M c^2 dM' / (k T_H(M')) = S_BH / k exactly (first law c^2 dM = T dS)", zero(Nq - S_BH / k))
+# 2026-12-17 (Codex v1 #8): the count divides the emitted energy by the MEAN energy per quantum,
+# which for blackbody massless bosons is (pi^4 / (30 zeta(3))) kT ~ 2.70 kT, not kT. The count is
+# therefore 30 zeta(3)/pi^4 ~ 0.370 of S_BH/k (before greybody factors; cf. Muck 2016): N ~ S, not = S.
+xx = var("xx", domain="positive")
+I3 = integrate(xx ** 3 / (exp(xx) - 1), xx, 0, oo)
+I2 = integrate(xx ** 2 / (exp(xx) - 1), xx, 0, oo)
+Ebar = (I3 / I2) * kTH
+ok("blackbody massless bosons: mean energy per quantum = (pi^4/(30 zeta(3))) kT = %.3f kT" % float(I3 / I2),
+   zero(I3 / I2 - pi ** 4 / (30 * zeta(3))))
+Nq_bb = integrate((c ** 2 / Ebar).subs({M: Mp}), Mp, 0, M)
+ok("number of blackbody Hawking quanta = (30 zeta(3)/pi^4) S_BH/k = %.3f S_BH/k: proportional to the "
+   "entropy, not equal to it" % float(30 * zeta(3) / pi ** 4),
+   zero(Nq_bb - 30 * zeta(3) / pi ** 4 * S_BH / k) and abs(float(30 * zeta(3) / pi ** 4) - 0.370) < 0.001)
 exec(r'''
 G0, hb0, c0, kB0, Msun = 6.674e-11, 1.0546e-34, 2.998e8, 1.380649e-23, 1.989e30
 for name, Mx in (("1 solar mass", Msun), ("1e12 kg primordial", 1e12)):
     S = 4 * np.pi * G0 * Mx ** 2 / (hb0 * c0)
     print("  %s: S_BH/k = %.1e, relative noise of evaporation ~ 1/sqrt(S) = %.1e" % (name, S, S ** -0.5))
 ''', globals())
-print("  => in the gravity sector N is the entropy: the field equations are the 1/sqrt(S) -> 0 limit.")
+print("  => in the gravity sector N scales with the entropy: the field equations are the 1/sqrt(S) -> 0 limit.")
 
 print("\nAll checks passed.")

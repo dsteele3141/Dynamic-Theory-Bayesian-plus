@@ -60,10 +60,12 @@ three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and no `sorr
 ## Last full run
 
 17 December 2026, Linux (WSL2, 12 cores), SageMath 10 and Lean `v4.34.1`: all 20 Sage scripts pass
-(303 checks in all, counted in `MANIFEST.txt`), all 20 Lean modules compile with no diagnostics,
-and the axiom audit finds 109 theorems and definitions resting only on the three standard axioms,
-with no `sorry`. Numerical outputs agree with the development run to floating-point rounding
-(differences below $10^{-11}$, from multithreaded linear algebra).
+(303 checks in all at that run), all 20 Lean modules compile with no diagnostics, and the axiom
+audit finds 109 theorems and definitions resting only on the three standard axioms, with no
+`sorry`. Numerical outputs agree with the development run to floating-point rounding
+(differences below $10^{-11}$, from multithreaded linear algebra). Later the same day five
+scripts gained checks after an external review (bp3, bp9, bp11, bp17, bp18); each was rerun and
+passes, bringing the total to 310 checks, counted in `MANIFEST.txt`.
 
 ## What a passing check establishes
 

@@ -33,6 +33,9 @@ bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
   [PASS] fixed point det P = r D = hbar^2/(4 eta) + q r
   [PASS] so det P* >= hbar^2/4 (eta <= 1, q >= 0): equality iff eta = 1 and q = 0 (a pure state)
   [PASS] classical Bayes (hbar = 0, q = 0): d(det P)/dt = -det P Vx / r -> 0, perfect knowledge allowed
+  [PASS] exact solution: det P - r D = (det P(0) - r D) exp(-Int_0^t Vx ds / r) (d/dt of it = Vx (D - det P / r))
+  squeezing H = -a(xp+px)/2, a = 1, initial det P = 2.25: Int Vx dt is finite, det P(2) = 0.5403, limit 0.5357, not r D = 0.25
+  [PASS] counterexample: under squeezing Int Vx dt < oo and det P stays above r D (0.5403 -> 0.5357 > 0.25): convergence needs Int Vx dt = oo (true for the oscillator and free particle)
   => the Hamiltonian (P = 0, reversible) predict step never changes the belief's phase-space
      area; only noise and data do. Data shrink it; back-action refills it; they balance at
      the uncertainty principle. The floor is a dynamical fact of the filter, not a postulate.

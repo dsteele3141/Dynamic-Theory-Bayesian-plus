@@ -9,12 +9,14 @@ bp9_most_probable_path.sage  (DT-Bayesian-plus, classical sector, Interp 25)
   P[path] ~ exp(-I),  I = (1/4 gam kT) Int (dS/dx - gam x')^2 dt   (Onsager-Machlup).
 
 [M2] Most probable path = Newtonian (stationary-action) path
-  I(Newton) = 1.62e-20;  I(+0.01 bump) = 8.1999e-04, I(-0.01) = 8.3240e-04, I(+0.02) = 3.2557e-03
-  [PASS] the Newtonian path costs nothing: I = 0 (to rounding)
+  I(damped Newton) = 1.62e-20;  I(+0.01 bump) = 8.1999e-04, I(-0.01) = 8.3240e-04, I(+0.02) = 3.2557e-03
+  [PASS] the damped Newtonian path (M x'' + V' + gam x' = 0) costs nothing: I = 0 (to rounding)
+  conservative path under friction gam = 0.1, 0.01: I = 0.1040, 0.01040 (gam Int x'^2/4kT = 0.1040, 0.01040)
   [PASS] perturbed paths cost I > 0 in both directions
   [PASS] cost is quadratic in the perturbation (I(2a)/I(a) = 3.970; 4 up to the anharmonic term)
   relative probability of the 0.01 bump at kT = 1, 1e-2, 1e-4: 9.992e-01, 9.213e-01, 2.747e-04
-  [PASS] as kT -> 0 every non-Newtonian path is exponentially suppressed (determinism = kT -> 0 limit)
+  [PASS] as kT -> 0 every path off the damped Newtonian one is exponentially suppressed (determinism = kT -> 0 limit)
+  [PASS] the stationary-action (conservative) path costs gam Int x'^2 dt/(4 kT) > 0 under friction, and this cost falls linearly with gam (ratio 10.00 for a tenfold cut): least action = weak-friction limit
 
 [M3] The stationary probability landscape is exp(-H/kT) iff the noise obeys FDT
   [PASS] Fokker-Planck stationary with momentum noise 2 gam kT (FDT): exp(-H/kT), any potential U

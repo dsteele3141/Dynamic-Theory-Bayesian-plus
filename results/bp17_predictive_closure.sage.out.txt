@@ -22,17 +22,17 @@ bp17_predictive_closure.sage  (DT-Bayesian-plus: Interp 27 made precise)
   [PASS] the micro dynamics is recurrent (exact return at 2N = 1200 steps; first return 600) and reversible (exact reversal after 37 steps)
 
 [F4] Predictive closure with ontic noise: micro detail stops mattering
-  tau =  1   E_macro = 1.80e-04   E_micro = 4.75e-32   excess info 1/2 ln(E_macro/E_micro) = 31.752 nats
-  tau =  6   E_macro = 2.26e-03   E_micro = 1.25e-03   excess info 1/2 ln(E_macro/E_micro) = 0.298 nats
-  tau = 11   E_macro = 2.90e-03   E_micro = 2.40e-03   excess info 1/2 ln(E_macro/E_micro) = 0.096 nats
-  tau = 16   E_macro = 2.78e-03   E_micro = 2.59e-03   excess info 1/2 ln(E_macro/E_micro) = 0.036 nats
-  tau = 21   E_macro = 2.39e-03   E_micro = 2.34e-03   excess info 1/2 ln(E_macro/E_micro) = 0.011 nats
-  tau = 26   E_macro = 2.09e-03   E_micro = 2.08e-03   excess info 1/2 ln(E_macro/E_micro) = 0.002 nats
-  tau = 31   E_macro = 1.81e-03   E_micro = 1.80e-03   excess info 1/2 ln(E_macro/E_micro) = 0.002 nats
-  tau = 36   E_macro = 1.68e-03   E_micro = 1.67e-03   excess info 1/2 ln(E_macro/E_micro) = 0.000 nats
-  tau = 40   E_macro = 1.52e-03   E_micro = 1.53e-03   excess info 1/2 ln(E_macro/E_micro) = -0.001 nats
-  [PASS] at tau = 1 the full micro state predicts far better than the macro law (E_micro/E_macro = 0.00)
-  [PASS] for tau >= 25 the micro state adds < 0.1 nats: E_micro/E_macro = 0.99-1.00 (predictive closure of the macro level)
+  tau =  1   E_macro = 1.80e-04   E_micro = 4.75e-32   error removed by the micro state = 100.0% +- 0.0%
+  tau =  6   E_macro = 2.26e-03   E_micro = 1.25e-03   error removed by the micro state =  31.6% +- 3.9%
+  tau = 11   E_macro = 2.90e-03   E_micro = 2.40e-03   error removed by the micro state =  13.4% +- 2.3%
+  tau = 16   E_macro = 2.78e-03   E_micro = 2.59e-03   error removed by the micro state =   6.1% +- 1.2%
+  tau = 21   E_macro = 2.39e-03   E_micro = 2.34e-03   error removed by the micro state =   2.1% +- 0.6%
+  tau = 26   E_macro = 2.09e-03   E_micro = 2.08e-03   error removed by the micro state =   0.4% +- 0.2%
+  tau = 31   E_macro = 1.81e-03   E_micro = 1.80e-03   error removed by the micro state =   0.3% +- 0.2%
+  tau = 36   E_macro = 1.68e-03   E_micro = 1.67e-03   error removed by the micro state =   0.1% +- 0.2%
+  tau = 40   E_macro = 1.52e-03   E_micro = 1.53e-03   error removed by the micro state =  -0.2% +- 0.2%
+  [PASS] at tau = 1 the full micro state predicts far better than the macro law (E_micro/E_macro = 0.00; the one-step count is exact given the micro state)
+  [PASS] for tau >= 25 the micro state removes at most 0.5% of the macro law's error (each within 2 SE of 5% or below): E_micro/E_macro = 0.99-1.00 (predictive closure of the macro level)
   macro-law error: max N E_macro = 2.90 (N = 1000); E_macro(N)/E_macro(4N) = 3.79
   [PASS] the macro law is exact as N -> oo: its error is a fluctuation ~ 1/N (fourfold N cuts it by 3.79)
   without noise (p = 0) the micro state predicts exactly forever -- but only from all

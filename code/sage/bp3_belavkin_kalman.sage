@@ -31,7 +31,9 @@
 #        driven by the same noise, agree on means and covariances; a mixed initial belief
 #        purifies.
 #   [K4] The knowledge floor: d(det P)/dt = Vx (D - det P / r) for ANY quadratic H (the
-#        Hamiltonian predict step is area-preserving, tr A = 0), so det P -> r D =
+#        Hamiltonian predict step is area-preserving, tr A = 0). Exact solution
+#        det P - r D = (det P(0) - r D) exp(-Int Vx dt / r), so when Int Vx dt = oo (oscillator,
+#        free particle; not under squeezing, where a discrepancy survives) det P -> r D =
 #        hbar^2/(4 eta) + q r >= hbar^2/4. Classical Bayes (hbar = 0, q = 0) allows det P -> 0;
 #        the quantum filter stops at the uncertainty principle, enforced by back-action.
 #   [K5] Classical limit: the random-walk Riccati P' = q - P^2/r has the unique positive,
@@ -268,6 +270,32 @@ ok("so det P* >= hbar^2/4 (eta <= 1, q >= 0): equality iff eta = 1 and q = 0 (a 
    zero(floor.subs({eta: 1, q: 0}) - hb ** 2 / 4))
 ok("classical Bayes (hbar = 0, q = 0): d(det P)/dt = -det P Vx / r -> 0, perfect knowledge allowed",
    zero(ddet.subs({hb: 0, q: 0}) + (Vx * Vp - C ** 2) * Vx / r))
+# 2026-12-17 (Codex v1 #11): the identity is exact, but convergence to r D needs Int Vx dt = oo.
+# Exact solution: det P(t) - r D = (det P(0) - r D) exp(-Int_0^t Vx/r ds).
+tt, J = var("tt J")
+Delta_sol = r * D + (Vx * Vp - C ** 2 - r * D) * exp(-J / r)      # J = Int_0^t Vx ds
+ok("exact solution: det P - r D = (det P(0) - r D) exp(-Int_0^t Vx ds / r) (d/dt of it = Vx (D - det P / r))",
+   zero(diff(Delta_sol, J) * Vx - Vx * (D - Delta_sol / r)))
+exec(r'''
+from scipy.integrate import solve_ivp
+def squeeze_det(a, r, D, V0, T):
+    # quadratic squeezing H = -a (xp + px)/2: A = diag(-a, a); position monitored, momentum diffusion D
+    # state z = (Vx, C, Vp)
+    f = lambda t, z: [-2*a*z[0] - z[0]**2/r, -z[0]*z[1]/r, 2*a*z[2] + D - z[1]**2/r]
+    s = solve_ivp(f, (0, T), [V0, 0.0, V0], method="DOP853", rtol=1e-13, atol=1e-18)
+    Vx_, C_, Vp_ = s.y[:, -1]
+    return Vx_*Vp_ - C_**2
+''', globals())
+a_s, r_s, D_s, V0_s, T_s = 1.0, 1.0 / 8, 2.0, 1.5, 2.0          # hbar = kappa = eta = 1, q = 0: r D = 1/4
+det_num = squeeze_det(a_s, r_s, D_s, V0_s, T_s)
+den = 2 * a_s * r_s + V0_s * (1 - np.exp(-2 * a_s * T_s))
+det_pred = r_s * D_s + (V0_s ** 2 - r_s * D_s) * 2 * a_s * r_s / den
+det_inf = r_s * D_s + (V0_s ** 2 - r_s * D_s) * 2 * a_s * r_s / (2 * a_s * r_s + V0_s)
+print("  squeezing H = -a(xp+px)/2, a = 1, initial det P = 2.25: Int Vx dt is finite, det P(2) = %.4f,"
+      " limit %.4f, not r D = 0.25" % (det_num, det_inf))
+ok("counterexample: under squeezing Int Vx dt < oo and det P stays above r D (%.4f -> %.4f > 0.25): "
+   "convergence needs Int Vx dt = oo (true for the oscillator and free particle)" % (det_num, det_inf),
+   abs(det_num - det_pred) < 1e-6 and det_inf > 0.5)
 print("  => the Hamiltonian (P = 0, reversible) predict step never changes the belief's phase-space")
 print("     area; only noise and data do. Data shrink it; back-action refills it; they balance at")
 print("     the uncertainty principle. The floor is a dynamical fact of the filter, not a postulate.")

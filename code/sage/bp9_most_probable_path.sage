@@ -22,8 +22,10 @@
 #        where dS/dx = -(M x'' + V'(x)) is the Euler-Lagrange expression of the classical action
 #        S = Int (M x'^2/2 - V) dt. The cost of a path is the square of its failure to make S
 #        stationary (with friction).
-#   [M2] most probable = least action: the Newtonian path costs I = 0 exactly; every perturbed path
-#        costs I > 0, quadratically in the perturbation; as kT -> 0 its relative probability -> 0.
+#   [M2] most probable path: the damped Newtonian path (M x'' + V' + gam x' = 0) costs I = 0
+#        exactly; every perturbed path costs I > 0, quadratically in the perturbation; as kT -> 0
+#        its relative probability -> 0. The conservative stationary-action path costs
+#        gam Int x'^2 dt/(4 kT), linear in gam: least action is the weak-friction limit.
 #   [M3] with FDT noise the stationary density is exp(-H/kT) exactly (Fokker-Planck); with any other
 #        noise strength it is not: the probability landscape is the Boltzmann weight of the energy.
 #   [M4] Sanov: the probability that N samples show frequency a when the law is q falls as
@@ -88,16 +90,35 @@ I0 = om_cost(xs, Mv, g, kTv, Vp, h)
 I1 = om_cost(xs + 0.01 * bump, Mv, g, kTv, Vp, h)
 I2 = om_cost(xs + 0.02 * bump, Mv, g, kTv, Vp, h)
 Ineg = om_cost(xs - 0.01 * bump, Mv, g, kTv, Vp, h)
-print("  I(Newton) = %.2e;  I(+0.01 bump) = %.4e, I(-0.01) = %.4e, I(+0.02) = %.4e" % (I0, I1, Ineg, I2))
-ok("the Newtonian path costs nothing: I = 0 (to rounding)", I0 < 1e-15)
+print("  I(damped Newton) = %.2e;  I(+0.01 bump) = %.4e, I(-0.01) = %.4e, I(+0.02) = %.4e" % (I0, I1, Ineg, I2))
+ok("the damped Newtonian path (M x'' + V' + gam x' = 0) costs nothing: I = 0 (to rounding)", I0 < 1e-15)
+# 2026-12-17 (Codex v1 #7): with friction the zero-cost path is the DAMPED equation of motion, not a
+# stationary path of S = Int (M x'^2/2 - V) dt. The conservative (stationary-action) path costs
+# I = gam Int x'^2 dt / (4 kT) > 0, which vanishes linearly as gam -> 0 at fixed kT: least action
+# is the weak-friction limit of the most probable path.
+def cons_path(Mv, Vp, h, nst):
+    ys = np.zeros(nst + 2); ys[0] = 1.0; ys[1] = 1.0 + 0.5 * h
+    for k in range(1, nst + 1):
+        ys[k + 1] = 2 * ys[k] - ys[k - 1] - h * h * Vp(ys[k]) / Mv
+    return ys
+ys = cons_path(Mv, Vp, h, nst)
+vy = np.diff(ys) / h
+Ic = [(gg, om_cost(ys, Mv, gg, kTv, Vp, h), gg * float(np.sum(vy[:-1] ** 2)) * h / (4 * kTv))
+      for gg in (0.1, 0.01)]
+print("  conservative path under friction gam = 0.1, 0.01: I = %.4f, %.5f (gam Int x'^2/4kT = %.4f, %.5f)"
+      % (Ic[0][1], Ic[1][1], Ic[0][2], Ic[1][2]))
 ok("perturbed paths cost I > 0 in both directions", I1 > 0 and Ineg > 0)
 ok("cost is quadratic in the perturbation (I(2a)/I(a) = %.3f; 4 up to the anharmonic term)" % (I2 / I1),
    abs(I2 / I1 - 4) < 0.05)
 rat = [np.exp(-I1 * 1.0 / s) for s in (1.0, 1e-2, 1e-4)]
 print("  relative probability of the 0.01 bump at kT = 1, 1e-2, 1e-4: %.3e, %.3e, %.3e" % tuple(rat))
-ok("as kT -> 0 every non-Newtonian path is exponentially suppressed (determinism = kT -> 0 limit)",
+ok("as kT -> 0 every path off the damped Newtonian one is exponentially suppressed (determinism = kT -> 0 limit)",
    rat[0] > rat[1] > rat[2] and rat[2] < 1e-3)
 ''', globals())
+ok("the stationary-action (conservative) path costs gam Int x'^2 dt/(4 kT) > 0 under friction, and "
+   "this cost falls linearly with gam (ratio %.2f for a tenfold cut): least action = weak-friction limit"
+   % (Ic[0][1] / Ic[1][1]),
+   all(abs(c / p - 1) < 1e-3 for (gg, c, p) in Ic) and abs(Ic[0][1] / Ic[1][1] - 10) < 0.01)
 
 # ---------------------------------------------------------------------------
 print("\n[M3] The stationary probability landscape is exp(-H/kT) iff the noise obeys FDT")

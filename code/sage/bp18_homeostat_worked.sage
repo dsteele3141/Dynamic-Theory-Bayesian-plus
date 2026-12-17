@@ -22,11 +22,12 @@
 #        k2 = sqrt(q_d/r), k1 = -a + sqrt(a^2 + q_x/r + 2 k2), P22 = P12 (a + k1). The (2,2) entry
 #        is bp3's random-walk Riccati with P12 in place of P. Paper B's numbers k1 = 2.148,
 #        k2 = 2.236 are reproduced.
-#   [H2] PI form: integral gain k_i = k2 (a+l)/(a+l+k1) from the controller transfer function;
-#        k_i -> k2 for a fast plant.
-#   [H3] Determinism as a limit that fails: with q_d > 0 a step load is rejected exactly; a body
-#        that believes its load cannot change (q_d -> 0, the deterministic belief) has k2 = 0
-#        and keeps the offset d (a+l+k1)/(a(a+l+k1) + l k1).
+#   [H2] Filtered PI form: integral gain k_i = k2 (a+l)/(a+l+k1) from the controller transfer
+#        function (0.80 for Paper B's loop, against k2 = 2.236); k_i -> k2 for a fast plant.
+#   [H3] Determinism as a limit that fails: with q_d > 0 a step load is rejected exactly as
+#        t -> oo (more slowly as q_d falls); a body that believes its load cannot change (q_d = 0,
+#        the deterministic belief, load estimate frozen) has k2 = 0 and keeps the offset
+#        d (a+l+k1)/(a(a+l+k1) + l k1). The limits q_d -> 0 and t -> oo do not commute.
 #   [H4] Calibration: kappa = 6.80, 1.00, 0.34 for q_d/10, q_d, 10 q_d (Paper B's values); a
 #        closed-loop Monte Carlo gives kappa ~ 1 at the true volatility.
 #   [H5] Price: Duncan's information rate is k1/2 nats per unit time, and
@@ -106,6 +107,12 @@ ok("integral gain k_i = lim s(-U/Y) = k2 (a+l)/(a+l+k1) (Paper B Eq. Aki)",
 ki_full = (k2 * (a + l) / (a + l + k1))
 ok("fast plant: k_i / k2 -> 1 as a -> oo (Paper B V1, integral gain = believed volatility)",
    bool(limit(ki_full / k2, a=oo) == 1))
+# 2026-12-17 (Codex v1 #12): for the Paper B loop the effective integral gain is k_i, not k2
+kin = float(ki_full.subs(pB))
+print("  Paper B loop: k_i = k2 (a+l)/(a+l+k1) = %.3f, against k2 = %.3f: a FILTERED PI controller"
+      % (kin, k2n))
+ok("Paper B loop: effective integral gain k_i = 0.80 (k2 = 2.236 only in the fast-plant limit)",
+   abs(kin - 0.80) < 0.005)
 
 # ---------------------------------------------------------------- [H3]
 print("\n[H3] A deterministic belief about the load leaves an offset")
@@ -140,6 +147,15 @@ print("  step load d = 1, t = 60: x = %.2e with q_d = 0.05; x = %.4f with q_d = 
       % (x_pi, x_det, off_n))
 ok("simulation: offset -> 0 with the volatile belief, -> the predicted value with the deterministic one",
    abs(x_pi) < 1e-6 and abs(x_det - off_n) < 1e-4)
+# 2026-12-17 (Codex v1 #12): the limits q_d -> 0 and t -> oo do not commute. For every q_d > 0 the
+# step is rejected asymptotically, only more slowly; the offset belongs to q_d = 0 exactly (a
+# steady-gain design whose load estimate is frozen at zero).
+pB_small = dict(pB); pB_small[qd] = 1e-6
+x_small = [run_step(float(k1.subs(pB_small)), float(k2.subs(pB_small)), T=T_) for T_ in (60.0, 3000.0)]
+print("  q_d = 1e-6: x(60) = %.3f, x(3000) = %.2e: rejection is slower but still exact as t -> oo"
+      % tuple(x_small))
+ok("small q_d > 0 still rejects the step as t -> oo (the q_d -> 0 and t -> oo limits do not commute)",
+   abs(x_small[1]) < 1e-3 and abs(x_small[1]) < abs(x_small[0]))
 
 # ---------------------------------------------------------------- [H4]
 print("\n[H4] Calibration kappa = Var(d - d_hat) / P22 (Paper B Eq. Akappa)")

@@ -1,5 +1,5 @@
 # file                                           checks status    sha256
-# 41 files, 303 Sage checks
+# 41 files, 310 Sage checks
 code/lean/AxiomCheck.lean                           -  passed    c560b7063083c9018bdee1a08d5428500c9fa4885c54ad83e458b9b63040cad3
 code/lean/BP10_GravitationalChaos.lean              -  compiled  2b116cb4c77448fb09fd3ae69eaaedee292331b7cbfc7b31119d84456bd0f37c
 code/lean/BP11_EinsteinLangevin.lean                -  compiled  ebc5875f5bd68384a5f6c027bd5ed4586db9c897552940af5e17f07cea801103
@@ -22,22 +22,22 @@ code/lean/BP9_MostProbablePath.lean                 -  compiled  d9769675c6507d0
 code/lean/CP27_MeasurementProblem.lean              -  compiled  9bab2b9721a3c8fa69cc84ab70cdae8e4d28f26accd30fb82439bb5c290bbabb
 code/lean/CP28_LaplaceDemon.lean                    -  compiled  02cb44245fb3b72c93b39ba3952021e35042af02fc963d56cb4c9fef2da63787
 code/sage/bp10_gravitational_chaos.sage             9  passed    c3a9ff177612e0c7bda76899222ddec3c48f7365e0402939ecd54cb276ea4daf
-code/sage/bp11_einstein_langevin.sage              10  passed    2bcc5db5e5e3dda05569b7d5f3c33df3e3a5037980eddd82294411715eb9b684
+code/sage/bp11_einstein_langevin.sage              12  passed    f41de42990ae391d95322dcc77d0bf9a938b8025c972e90c45ed87ba61659eb0
 code/sage/bp12_finite_information.sage             10  passed    51093db88069ce62bccdeba71fb99b7477009612179ff15600a8441045a69c96
 code/sage/bp13_decoherence_model.sage              21  passed    52e58bcbc8b6777ad313baeba3aeb0d9102c645746f73cc6064a72e36d7df76b
 code/sage/bp14_least_action_kalman.sage            17  passed    1cb9b479b258d2052a3f57229395487270be6c858e5d6e7b76d07c2ad34768b7
 code/sage/bp15_pointer_position.sage               16  passed    9b2b71d77c872d03fd9cab05e4c0eb4c0565230aaf4077f5234d604cb21fd2d2
 code/sage/bp16_em_pointer.sage                      7  passed    35428d8bfaba5791595450c44e50d808a9e68063f0ee63a1fb858ae66f891b8e
-code/sage/bp17_predictive_closure.sage             12  passed    3416f86d90dcaefcf14096d3bf09f357d3b5534e67c556bc8e8d1b442ef70705
-code/sage/bp18_homeostat_worked.sage               21  passed    d70429f2451efb87b7d5880f00953d004187b6f5f85ea1e110188d3e54619550
+code/sage/bp17_predictive_closure.sage             12  passed    104b00b278e7e7fd4029fae64b0eb4b9950f47c8d33c7e74d2fa69cffc8f7a28
+code/sage/bp18_homeostat_worked.sage               23  passed    8eff4e933d27f6bd5d3c1b22c626900722c157b500e54a9c006b34cf6bd6f78a
 code/sage/bp1_reversibility.sage                   25  passed    3744f4b8e1c511095a7be0ad0ba43dbbff62c2a80192512338e7c4d47c2077c7
 code/sage/bp2_luders_record.sage                   16  passed    4df5321439bdbba098b18b4a9cbebde52987041f658609c2ec946e3a3e1f082c
-code/sage/bp3_belavkin_kalman.sage                 25  passed    780bbe78e79a9ed5340c83e39cb074aab6bb5d6162d6e08f21c81b7b900f3e28
+code/sage/bp3_belavkin_kalman.sage                 27  passed    8a5ea9ce4c2c4ca9a2295300a7bda4655d82d64030033a4ecb7c2fe956124f68
 code/sage/bp5_fisher_fubini_study.sage             21  passed    4423e9057c8b8c20108b1a52a74bbc5662e8106b3db50d19ed3b34cbc13eda8c
 code/sage/bp5b_fubini_study_n.sage                 17  passed    1ee44e4c3662b0b5781ab82b217a8e2fdf2dc2a6e071c4c0fc97267d6763f409
 code/sage/bp6_covariance_homogeneity.sage          21  passed    7aa68de614fc610fb736929d67ab9f269393d3df681bd4febe90b36891f3d7ca
 code/sage/bp7_hamilton_killing.sage                12  passed    cc5b8efe46ac39d7e5579566e201c5a2aa435102459fd7bf1a0c6e1176ea22a4
 code/sage/bp8_falling_leaf.sage                    16  passed    4d9a1201e912a2ac2b739c7ea5b2e87bd2c9d715b79c5876f8547a3901c8dc0d
-code/sage/bp9_most_probable_path.sage              13  passed    19ddfb2113f3b47551924d15fa6d3f7363b29de88ff5835ef7ffcdbaeadb64a1
+code/sage/bp9_most_probable_path.sage              14  passed    fbe92c0c1d49e1c76a0be64f77b39c35aa017d097cd8878c2542359258972b1e
 code/sage/cp27_measurement_problem.sage             8  passed    256b04acf9017e161835e8fc4ac4623a3b7eb3f60ebc26a6d0d4437d61665343
 code/sage/cp28_laplace_demon.sage                   6  passed    0ffef5fb5be505f5c6452ad4fb3c380dfb55510d11da6f4e0c143005855e3155

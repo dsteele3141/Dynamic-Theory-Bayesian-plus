@@ -14,12 +14,16 @@ bp18_homeostat_worked.sage  (DT-Bayesian-plus: bp3 <-> Paper B homeostat)
   [PASS] U(s)/Y(s) equals Paper B Eq. (Atf)
   [PASS] integral gain k_i = lim s(-U/Y) = k2 (a+l)/(a+l+k1) (Paper B Eq. Aki)
   [PASS] fast plant: k_i / k2 -> 1 as a -> oo (Paper B V1, integral gain = believed volatility)
+  Paper B loop: k_i = k2 (a+l)/(a+l+k1) = 0.802, against k2 = 2.236: a FILTERED PI controller
+  [PASS] Paper B loop: effective integral gain k_i = 0.80 (k2 = 2.236 only in the fast-plant limit)
 
 [H3] A deterministic belief about the load leaves an offset
   [PASS] q_d > 0 (k2 != 0): the steady state is x = 0 and d_hat = d (exact rejection)
   [PASS] q_d -> 0 (k2 = 0, d_hat stuck at 0): offset x = d (a+l+k1)/(a(a+l+k1) + l k1) != 0
   step load d = 1, t = 60: x = -1.40e-14 with q_d = 0.05; x = 1.6505 with q_d = 0 (predicted 1.6505)
   [PASS] simulation: offset -> 0 with the volatile belief, -> the predicted value with the deterministic one
+  q_d = 1e-6: x(60) = 0.933, x(3000) = 9.21e-12: rejection is slower but still exact as t -> oo
+  [PASS] small q_d > 0 still rejects the step as t -> oo (the q_d -> 0 and t -> oo limits do not commute)
 
 [H4] Calibration kappa = Var(d - d_hat) / P22 (Paper B Eq. Akappa)
   kappa = 6.80 (q_d/10), 1.00 (q_d), 0.34 (10 q_d)

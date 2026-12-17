@@ -29,8 +29,8 @@
 #   [F3] Kac ring (deterministic, reversible, recurrent): the macro law delta(t) = (1 - 2 mu)^t
 #        delta_0 holds with deviations ~ N^-1/2; exact recurrence at 2N steps; exact reversal.
 #   [F4] Predictive closure with ontic noise (markers resampled at rate p): the prediction error
-#        given the full micro state rises to that of the macro law; the excess predictive
-#        information 1/2 ln(E_macro/E_micro) falls from large to ~0 beyond a window -- micro detail
+#        given the full micro state rises to that of the macro law; the fraction of the macro
+#        law's error that the micro state removes falls from 100% to ~0 beyond a window -- micro detail
 #        stops mattering, the macro law stays accurate to its fluctuation level. Without noise
 #        micro predicts forever but needs all 2N bits exactly (bp12).
 #   [F5] Loschmidt: the actual evolved state reverses exactly to delta_0, but among 10^4 random
@@ -231,17 +231,28 @@ grand = runs.mean(axis=(0, 2))                          # best macro predictor (
 E_macro = ((runs - grand[None, :, None]) ** 2).mean(axis=(0, 2))
 E_micro = runs.var(axis=2, ddof=1).mean(axis=0)
 F4 = [(t, float(E_macro[t]), float(E_micro[t])) for t in range(1, steps + 1)]
+# variance reduction: the fraction of the macro law's mean squared error that knowing the full
+# micro state removes, per starting pattern (mean and standard error over the K patterns).
+# 2026-12-17 (Codex v1 #10): replaces "1/2 ln(E_macro/E_micro) nats", which is not a mutual
+# information here (the count takes at most N+1 values, so I <= ln(N+1)).
+E_macro_k = ((runs - grand[None, :, None]) ** 2).mean(axis=2)
+E_micro_k = runs.var(axis=2, ddof=1)
+frac_k = 1.0 - E_micro_k[:, 1:] / E_macro_k[:, 1:]
+frac = frac_k.mean(axis=0)
+frac_se = frac_k.std(axis=0, ddof=1) / np.sqrt(K)
 ''', globals())
 for (t, em, ei) in F4[::5] + [F4[-1]]:
-    print("  tau = %2d   E_macro = %.2e   E_micro = %.2e   excess info 1/2 ln(E_macro/E_micro) = %.3f nats"
-          % (t, em, ei, 0.5 * log(em / ei) if ei > 0 else float("inf")))
+    print("  tau = %2d   E_macro = %.2e   E_micro = %.2e   error removed by the micro state = %5.1f%% +- %.1f%%"
+          % (t, em, ei, 100 * frac[t - 1], 100 * frac_se[t - 1]))
 ratio1 = F4[0][2] / F4[0][1]
 late = [ei / em for (t, em, ei) in F4 if t >= 25]
-xs_late = [0.5 * log(em / ei) for (t, em, ei) in F4 if t >= 25]
-ok("at tau = 1 the full micro state predicts far better than the macro law (E_micro/E_macro = %.2f)"
-   % ratio1, ratio1 < 0.3)
-ok("for tau >= 25 the micro state adds < 0.1 nats: E_micro/E_macro = %.2f-%.2f (predictive "
-   "closure of the macro level)" % (min(late), max(late)), max(xs_late) < 0.1)
+late_frac = [(frac[t - 1], frac_se[t - 1]) for t in range(25, steps + 1)]
+ok("at tau = 1 the full micro state predicts far better than the macro law (E_micro/E_macro = %.2f;"
+   " the one-step count is exact given the micro state)" % ratio1, ratio1 < 0.3)
+ok("for tau >= 25 the micro state removes at most %.1f%% of the macro law's error (each within 2 SE "
+   "of 5%% or below): E_micro/E_macro = %.2f-%.2f (predictive closure of the macro level)"
+   % (100 * max(f for f, s in late_frac), min(late), max(late)),
+   all(f - 2 * s < 0.05 for f, s in late_frac) and max(f for f, s in late_frac) < 0.05)
 exec(r'''
 runs4 = np.array([noisy_run(rng.random(4 * N4) < mu, 4 * N4, steps, p4, 60) for _ in range(20)])
 g4 = runs4.mean(axis=(0, 2))
