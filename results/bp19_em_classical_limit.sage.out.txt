@@ -11,16 +11,18 @@ bp19_em_classical_limit.sage  (DT-Bayesian-plus: classical electrodynamics as a 
   [PASS] coherent quadrature: <X> = 2 sqrt(nbar) and Var X = 1 (vacuum) for nbar = 4, 25, 100 (to 1e-9)
   [PASS] thermal light, M modes: relative energy fluctuation = sqrt((1 + 1/nbar)/M) (Einstein 1909 per mode)
   [PASS] one thermal mode never sharpens (relative fluctuation -> 1 as nbar -> oo); many modes do (-> 0 as M -> oo)
-  => the deterministic Maxwell field is the nbar -> oo limit of a coherent field (bp16's pointer),
-     or the many-mode limit of a thermal one: the EM case of N -> oo.
+  => a phase-aligned coherent quadrature concentrates relative to its mean (sd/<X> = 1/(2 sqrt nbar));
+     photon counts alone do not fix the phase (a uniform phase mixture has the same counts, zero
+     mean field and Var X = 2 nbar + 1). Thermal energy sharpens over many modes: the EM case of N -> oo.
 
 [M2] Radiation reaction is the dissipative coupling
   [PASS] Larmor: cycle-averaged power / oscillator energy = tau w^2 (energy damping rate)
   [PASS] on the conservative orbit the Abraham-Lorentz force m tau x''' = -m tau w^2 x' (velocity damping)
   exact Abraham-Lorentz, tau w = 1e-3: runaway root 1000.0010 (1/tau = 1000.0), damped pair Re s = -4.999990e-04 (-tau w^2/2 = -5.000000e-04)
-  [PASS] exact Abraham-Lorentz equation: damped pair Re s = -tau w^2/2 (to 1%) plus a runaway root > 0.9/tau
-  => the deterministic radiating-charge equation is not self-consistent (runaway); reduced order,
-     or radiation reaction together with the field's noise (Ford-O'Connell), removes it.
+  [PASS] exact Abraham-Lorentz equation: damped pair Re s ~ -tau w^2/2 (leading order; to 1%) plus a runaway root > 0.9/tau
+  => the point-charge Abraham-Lorentz equation is not self-consistent (runaway, in the response,
+     not the noise); reduced order (Landau-Lifshitz) or a finite charge with causal cutoff
+     (Ford-O'Connell) removes it. This check solves only the original cubic.
 
 [M3] The coupling that dissipates also fluctuates: Einstein-Hopf and Planck
   [PASS] absorption = radiation damping at U = pi^2 c^3 u / w^2 (Planck 1900)
@@ -33,7 +35,7 @@ bp19_em_classical_limit.sage  (DT-Bayesian-plus: classical electrodynamics as a 
   [PASS] with field noise the oscillator holds kT for both damping rates (to 4%): equilibrium is set by the bath
   [PASS] radiation damping without noise drains the oscillator (E < 1e-5): a bath at T > 0 forbids noiseless damping
 
-[M4] The most probable path of a radiating charge is the damped Lorentz motion
+[M4] The most probable path of a radiating charge is the damped Lorentz motion (Langevin model, single drag)
   [PASS] the magnetic force does no work: v.(v x B) = 0
   [PASS] on the damped Lorentz path dE/dt = -m Gam |v|^2 exactly (the magnetic term drops out)
   conservative Lorentz path (well + uniform B) under radiation damping Gam = 0.1, 0.01: I = 0.21615, 0.021615 (m Gam Int v^2/4kT = 0.21615, 0.021615)

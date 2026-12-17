@@ -30,8 +30,10 @@
 #        delta_0 holds with deviations ~ N^-1/2; exact recurrence at 2N steps; exact reversal.
 #   [F4] Predictive closure with ontic noise (markers resampled at rate p): the prediction error
 #        given the full micro state rises to that of the macro law; the fraction of the macro
-#        law's error that the micro state removes falls from 100% to ~0 beyond a window -- micro detail
-#        stops mattering, the macro law stays accurate to its fluctuation level. Without noise
+#        law's mean squared error that the starting markers remove, R = Var(E[Y|M])/Var(Y), falls
+#        from 100% (t = 1) to 45% (t = 6), 3.2% (t = 21) and 0.1% (t = 40), computed EXACTLY by a
+#        finite sum over path overlaps (Codex v2) and matched by the simulation's pooled estimate --
+#        micro detail stops mattering, the macro law stays accurate to its fluctuation level. Without noise
 #        micro predicts forever but needs all 2N bits exactly (bp12).
 #   [F5] Loschmidt: the actual evolved state reverses exactly to delta_0, but among 10^4 random
 #        micro states with the same macro value none does; the Boltzmann count puts the special
@@ -235,24 +237,40 @@ F4 = [(t, float(E_macro[t]), float(E_micro[t])) for t in range(1, steps + 1)]
 # micro state removes, per starting pattern (mean and standard error over the K patterns).
 # 2026-12-17 (Codex v1 #10): replaces "1/2 ln(E_macro/E_micro) nats", which is not a mutual
 # information here (the count takes at most N+1 values, so I <= ln(N+1)).
-E_macro_k = ((runs - grand[None, :, None]) ** 2).mean(axis=2)
-E_micro_k = runs.var(axis=2, ddof=1)
-frac_k = 1.0 - E_micro_k[:, 1:] / E_macro_k[:, 1:]
-frac = frac_k.mean(axis=0)
-frac_se = frac_k.std(axis=0, ddof=1) / np.sqrt(K)
+# 2026-12-17 (Codex v2 #5): the POOLED fraction R = 1 - E[Var(Y|M)]/Var(Y) (one estimand), not
+# a mean of per-pattern ratios; and its exact value from the path-overlap sum.
+Var_tot = runs.reshape(K, steps + 1, R).transpose(1, 0, 2).reshape(steps + 1, K * R).var(axis=1, ddof=1)
+frac = (1.0 - E_micro / Var_tot)[1:]
+def R_exact(t, a=1 - 2*mu, r=1 - p4):
+    LA = 0.0; LB = 0.0
+    for d in range(t):
+        A = a**(2*d) * (a*a + (1 - a*a) * r**d)**(t - d) - a**(2*t)
+        B = a**(2*d) * np.prod([a*a + (1 - a*a) * r**(2*j + d) for j in range(t - d)]) - a**(2*t)
+        w = 1 if d == 0 else 2
+        LA += w*A; LB += w*B
+    return LB / LA
+Rex = np.array([R_exact(t) for t in range(1, steps + 1)])
+# bootstrap over the K starting patterns for the pooled estimate's standard error
+bs = []
+for _ in range(200):
+    ix = rng.integers(0, K, K); rb = runs[ix]
+    vt = rb.transpose(1, 0, 2).reshape(steps + 1, K * R).var(axis=1, ddof=1)
+    bs.append((1.0 - rb.var(axis=2, ddof=1).mean(axis=0) / vt)[1:])
+frac_se = np.array(bs).std(axis=0)
 ''', globals())
 for (t, em, ei) in F4[::5] + [F4[-1]]:
-    print("  tau = %2d   E_macro = %.2e   E_micro = %.2e   error removed by the micro state = %5.1f%% +- %.1f%%"
-          % (t, em, ei, 100 * frac[t - 1], 100 * frac_se[t - 1]))
+    print("  tau = %2d   E_macro = %.2e   E_micro = %.2e   error removed: simulated %5.1f%% +- %.1f%%, exact %6.3f%%"
+          % (t, em, ei, 100 * frac[t - 1], 100 * frac_se[t - 1], 100 * Rex[t - 1]))
 ratio1 = F4[0][2] / F4[0][1]
 late = [ei / em for (t, em, ei) in F4 if t >= 25]
-late_frac = [(frac[t - 1], frac_se[t - 1]) for t in range(25, steps + 1)]
+dev = np.abs(frac - Rex)
 ok("at tau = 1 the full micro state predicts far better than the macro law (E_micro/E_macro = %.2f;"
    " the one-step count is exact given the micro state)" % ratio1, ratio1 < 0.3)
-ok("for tau >= 25 the micro state removes at most %.1f%% of the macro law's error (each within 2 SE "
-   "of 5%% or below): E_micro/E_macro = %.2f-%.2f (predictive closure of the macro level)"
-   % (100 * max(f for f, s in late_frac), min(late), max(late)),
-   all(f - 2 * s < 0.05 for f, s in late_frac) and max(f for f, s in late_frac) < 0.05)
+ok("exact fraction removed, R = Var(E[Y|M])/Var(Y): 100%% at t = 1, falling monotonically to "
+   "%.1f%% (t = 6), %.2f%% (t = 21), %.3f%% (t = 40)" % (100 * Rex[5], 100 * Rex[20], 100 * Rex[39]),
+   abs(Rex[0] - 1) < 1e-12 and all(Rex[i] > Rex[i + 1] for i in range(steps - 1)) and Rex[39] < 0.002)
+ok("the simulation's pooled fraction matches the exact one at every t = 1..40 (within 3 bootstrap "
+   "SE + 0.01; max deviation %.3f)" % float(dev.max()), all(dev < 3 * frac_se + 0.01))
 exec(r'''
 runs4 = np.array([noisy_run(rng.random(4 * N4) < mu, 4 * N4, steps, p4, 60) for _ in range(20)])
 g4 = runs4.mean(axis=(0, 2))

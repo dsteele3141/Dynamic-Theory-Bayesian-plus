@@ -9,7 +9,7 @@
 # Context (standard): Larmor formula; Abraham-Lorentz radiation reaction, its runaway root and
 #   the reduced-order (Landau-Lifshitz) form; Planck's 1900 oscillator-field relation
 #   u(w) = w^2 U / (pi^2 c^3); Einstein-Hopf 1910 (radiation drag balanced by field
-#   fluctuations); Ford-O'Connell 1991 (radiation reaction with the field's noise, no runaways);
+#   fluctuations); Ford-O'Connell 1991 (modified radiation-reaction response, no runaways);
 #   Glauber 1963 (coherent states, Poisson photon statistics).
 #
 # Inputs:
@@ -33,7 +33,9 @@
 #        orbit the Abraham-Lorentz force m tau x''' is the velocity damping -m tau w^2 x'
 #        (reduced order). The exact Abraham-Lorentz equation has a runaway root ~ 1/tau
 #        besides the damped pair (Re s = -tau w^2/2): the deterministic equation is not
-#        self-consistent, and the noisy (Ford-O'Connell) treatment removes the runaway.
+#        self-consistent. The runaway lies in the point-charge response, not the noise: Ford and
+#        O'Connell remove it with a finite charge structure and causal cutoff (Codex v2); M2 solves
+#        only the original cubic, and Re s = -tau w^2/2 holds to leading order.
 #   [M3] THE COUPLING THAT DISSIPATES ALSO FLUCTUATES. Absorption from isotropic radiation,
 #        pi q^2 u/(6 eps0 m), balances radiation damping when U = pi^2 c^3 u / w^2 (Planck
 #        1900): charge and mass cancel, so the equilibrium is independent of the coupling.
@@ -42,7 +44,9 @@
 #        finite Stefan-Boltzmann integral (pi^4/15) and the zero-point hbar w/2 at T = 0.
 #        Langevin runs: with noise the oscillator holds kT for two damping rates; without
 #        noise it decays to zero, which a bath at T cannot allow.
-#   [M4] MOST PROBABLE PATH. The magnetic force does no work (v.(v x B) = 0), so on the damped
+#   [M4] MOST PROBABLE PATH (phenomenological Langevin model: imposed isotropic drag Gam, white
+#        force covariance 2 m Gam kT; a single Gam is the radiation reaction only for Omega << w,
+#        since the first-order reduction in B gives x''' = -(w^2+Omega^2) v - Omega w^2 J x). The magnetic force does no work (v.(v x B) = 0), so on the damped
 #        Lorentz path dE/dt = -m Gam |v|^2 exactly: the zero-cost Onsager-Machlup path is the
 #        damped Lorentz-force equation. The conservative Lorentz path (in a well and a uniform
 #        B) pays m Gam Int |v|^2 dt / (4 kT), linear in Gam: deterministic Lorentz motion is
@@ -113,8 +117,9 @@ ok("thermal light, M modes: relative energy fluctuation = sqrt((1 + 1/nbar)/M) (
    zero(rel_thermal ** 2 - (1 + 1 / nb) / M))
 ok("one thermal mode never sharpens (relative fluctuation -> 1 as nbar -> oo); many modes do (-> 0 as M -> oo)",
    limit(rel_thermal.subs(M=1), nb=oo) == 1 and limit(rel_thermal, M=oo) == 0)
-print("  => the deterministic Maxwell field is the nbar -> oo limit of a coherent field (bp16's pointer),")
-print("     or the many-mode limit of a thermal one: the EM case of N -> oo.")
+print("  => a phase-aligned coherent quadrature concentrates relative to its mean (sd/<X> = 1/(2 sqrt nbar));")
+print("     photon counts alone do not fix the phase (a uniform phase mixture has the same counts, zero")
+print("     mean field and Var X = 2 nbar + 1). Thermal energy sharpens over many modes: the EM case of N -> oo.")
 
 # ---------------------------------------------------------------------------
 print("\n[M2] Radiation reaction is the dissipative coupling")
@@ -138,10 +143,11 @@ re_pair = pair[0].real
 ''', globals())
 print("  exact Abraham-Lorentz, tau w = 1e-3: runaway root %.4f (1/tau = %.1f), damped pair Re s = %.6e"
       " (-tau w^2/2 = %.6e)" % (run, 1 / tau_n, re_pair, -tau_n * w_n ** 2 / 2))
-ok("exact Abraham-Lorentz equation: damped pair Re s = -tau w^2/2 (to 1%) plus a runaway root > 0.9/tau",
+ok("exact Abraham-Lorentz equation: damped pair Re s ~ -tau w^2/2 (leading order; to 1%) plus a runaway root > 0.9/tau",
    abs(re_pair / (-tau_n * w_n ** 2 / 2) - 1) < 1e-2 and run > 0.9 / tau_n)
-print("  => the deterministic radiating-charge equation is not self-consistent (runaway); reduced order,")
-print("     or radiation reaction together with the field's noise (Ford-O'Connell), removes it.")
+print("  => the point-charge Abraham-Lorentz equation is not self-consistent (runaway, in the response,")
+print("     not the noise); reduced order (Landau-Lifshitz) or a finite charge with causal cutoff")
+print("     (Ford-O'Connell) removes it. This check solves only the original cubic.")
 
 # ---------------------------------------------------------------------------
 print("\n[M3] The coupling that dissipates also fluctuates: Einstein-Hopf and Planck")
@@ -193,7 +199,7 @@ ok("radiation damping without noise drains the oscillator (E < 1e-5): a bath at 
    E_c < 1e-5)
 
 # ---------------------------------------------------------------------------
-print("\n[M4] The most probable path of a radiating charge is the damped Lorentz motion")
+print("\n[M4] The most probable path of a radiating charge is the damped Lorentz motion (Langevin model, single drag)")
 v1, v2, v3, B1, B2, B3 = var("v1 v2 v3 B1 B2 B3")
 vv = vector([v1, v2, v3]); BB = vector([B1, B2, B3])
 ok("the magnetic force does no work: v.(v x B) = 0", zero(vv.dot_product(vv.cross_product(BB))))

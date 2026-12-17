@@ -66,7 +66,8 @@ three standard axioms, with no `sorry`). Numerical outputs agree with the develo
 floating-point rounding (differences below $10^{-11}$, from multithreaded linear algebra). bp20
 (special relativity) and bp21 (fluctuation theorems) were added the same day; their scripts pass,
 their Lean modules compile with no diagnostics, and the audit then covers 122 theorems and
-definitions. The current total, 354 Sage checks, is counted in `MANIFEST.txt`.
+definitions. After a second external review, bp17, bp19 and bp21 were revised and rerun
+(all pass). The current total, 356 Sage checks, is counted in `MANIFEST.txt`.
 
 ## What a passing check establishes
 

@@ -1,5 +1,5 @@
 # file                                           checks status    sha256
-# 47 files, 354 Sage checks
+# 47 files, 356 Sage checks
 code/lean/AxiomCheck.lean                           -  passed    224124bc4b6788676c9168504b5b00acaa29895a386ddf7138ebd559ff6f12f5
 code/lean/BP10_GravitationalChaos.lean              -  compiled  2b116cb4c77448fb09fd3ae69eaaedee292331b7cbfc7b31119d84456bd0f37c
 code/lean/BP11_EinsteinLangevin.lean                -  compiled  ebc5875f5bd68384a5f6c027bd5ed4586db9c897552940af5e17f07cea801103
@@ -31,12 +31,12 @@ code/sage/bp13_decoherence_model.sage              21  passed    52e58bcbc8b6777
 code/sage/bp14_least_action_kalman.sage            17  passed    1cb9b479b258d2052a3f57229395487270be6c858e5d6e7b76d07c2ad34768b7
 code/sage/bp15_pointer_position.sage               16  passed    9b2b71d77c872d03fd9cab05e4c0eb4c0565230aaf4077f5234d604cb21fd2d2
 code/sage/bp16_em_pointer.sage                      7  passed    35428d8bfaba5791595450c44e50d808a9e68063f0ee63a1fb858ae66f891b8e
-code/sage/bp17_predictive_closure.sage             12  passed    104b00b278e7e7fd4029fae64b0eb4b9950f47c8d33c7e74d2fa69cffc8f7a28
+code/sage/bp17_predictive_closure.sage             13  passed    97302e78222a8ccf1fe299a02e12c969ce55de0a03dacc2c2c38860de47a5c8c
 code/sage/bp18_homeostat_worked.sage               23  passed    8eff4e933d27f6bd5d3c1b22c626900722c157b500e54a9c006b34cf6bd6f78a
-code/sage/bp19_em_classical_limit.sage             19  passed    87312f93b1ba5ba07cfb3fd71f75c051e028cb1f9f39c3da16621b42c2ffde1a
+code/sage/bp19_em_classical_limit.sage             19  passed    88af2490d1ef80498f2352332bfd12769b250f5a50092c13f8b951b084a870b1
 code/sage/bp1_reversibility.sage                   25  passed    3744f4b8e1c511095a7be0ad0ba43dbbff62c2a80192512338e7c4d47c2077c7
 code/sage/bp20_relativistic_noise.sage             15  passed    8d29cf19d95e8b6cb191df41e1cc07d46158902d18e9df5c6527aa3eec60b408
-code/sage/bp21_fluctuation_theorems.sage           10  passed    058e912bc33a25069e61667c9dfda7b947c4165a37bdee7bf3fb27f3a153c1b3
+code/sage/bp21_fluctuation_theorems.sage           11  passed    d308445681ef7a766a6235da704194c0effc8c9f6f2b78fd830075ae27ad4762
 code/sage/bp2_luders_record.sage                   16  passed    4df5321439bdbba098b18b4a9cbebde52987041f658609c2ec946e3a3e1f082c
 code/sage/bp3_belavkin_kalman.sage                 27  passed    8a5ea9ce4c2c4ca9a2295300a7bda4655d82d64030033a4ecb7c2fe956124f68
 code/sage/bp5_fisher_fubini_study.sage             21  passed    4423e9057c8b8c20108b1a52a74bbc5662e8106b3db50d19ed3b34cbc13eda8c

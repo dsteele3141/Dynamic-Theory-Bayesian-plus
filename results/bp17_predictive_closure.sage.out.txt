@@ -1,3 +1,5 @@
+<string>:31: RuntimeWarning: invalid value encountered in divide
+<string>:46: RuntimeWarning: invalid value encountered in divide
 ======================================================================
 bp17_predictive_closure.sage  (DT-Bayesian-plus: Interp 27 made precise)
 ======================================================================
@@ -22,27 +24,28 @@ bp17_predictive_closure.sage  (DT-Bayesian-plus: Interp 27 made precise)
   [PASS] the micro dynamics is recurrent (exact return at 2N = 1200 steps; first return 600) and reversible (exact reversal after 37 steps)
 
 [F4] Predictive closure with ontic noise: micro detail stops mattering
-  tau =  1   E_macro = 1.80e-04   E_micro = 4.75e-32   error removed by the micro state = 100.0% +- 0.0%
-  tau =  6   E_macro = 2.26e-03   E_micro = 1.25e-03   error removed by the micro state =  31.6% +- 3.9%
-  tau = 11   E_macro = 2.90e-03   E_micro = 2.40e-03   error removed by the micro state =  13.4% +- 2.3%
-  tau = 16   E_macro = 2.78e-03   E_micro = 2.59e-03   error removed by the micro state =   6.1% +- 1.2%
-  tau = 21   E_macro = 2.39e-03   E_micro = 2.34e-03   error removed by the micro state =   2.1% +- 0.6%
-  tau = 26   E_macro = 2.09e-03   E_micro = 2.08e-03   error removed by the micro state =   0.4% +- 0.2%
-  tau = 31   E_macro = 1.81e-03   E_micro = 1.80e-03   error removed by the micro state =   0.3% +- 0.2%
-  tau = 36   E_macro = 1.68e-03   E_micro = 1.67e-03   error removed by the micro state =   0.1% +- 0.2%
-  tau = 40   E_macro = 1.52e-03   E_micro = 1.53e-03   error removed by the micro state =  -0.2% +- 0.2%
+  tau =  1   E_macro = 1.80e-04   E_micro = 4.75e-32   error removed: simulated 100.0% +- 0.0%, exact 100.000%
+  tau =  6   E_macro = 2.26e-03   E_micro = 1.25e-03   error removed: simulated  44.9% +- 6.1%, exact 44.931%
+  tau = 11   E_macro = 2.90e-03   E_micro = 2.40e-03   error removed: simulated  17.4% +- 3.5%, exact 18.366%
+  tau = 16   E_macro = 2.78e-03   E_micro = 2.59e-03   error removed: simulated   7.1% +- 1.5%, exact  7.685%
+  tau = 21   E_macro = 2.39e-03   E_micro = 2.34e-03   error removed: simulated   2.3% +- 0.7%, exact  3.228%
+  tau = 26   E_macro = 2.09e-03   E_micro = 2.08e-03   error removed: simulated   0.5% +- 0.3%, exact  1.333%
+  tau = 31   E_macro = 1.81e-03   E_micro = 1.80e-03   error removed: simulated   0.3% +- 0.2%, exact  0.536%
+  tau = 36   E_macro = 1.68e-03   E_micro = 1.67e-03   error removed: simulated   0.1% +- 0.2%, exact  0.210%
+  tau = 40   E_macro = 1.52e-03   E_micro = 1.53e-03   error removed: simulated  -0.1% +- 0.1%, exact  0.097%
   [PASS] at tau = 1 the full micro state predicts far better than the macro law (E_micro/E_macro = 0.00; the one-step count is exact given the micro state)
-  [PASS] for tau >= 25 the micro state removes at most 0.5% of the macro law's error (each within 2 SE of 5% or below): E_micro/E_macro = 0.99-1.00 (predictive closure of the macro level)
-  macro-law error: max N E_macro = 2.90 (N = 1000); E_macro(N)/E_macro(4N) = 3.79
-  [PASS] the macro law is exact as N -> oo: its error is a fluctuation ~ 1/N (fourfold N cuts it by 3.79)
+  [PASS] exact fraction removed, R = Var(E[Y|M])/Var(Y): 100% at t = 1, falling monotonically to 44.9% (t = 6), 3.23% (t = 21), 0.097% (t = 40)
+  [PASS] the simulation's pooled fraction matches the exact one at every t = 1..40 (within 3 bootstrap SE + 0.01; max deviation 0.012)
+  macro-law error: max N E_macro = 2.90 (N = 1000); E_macro(N)/E_macro(4N) = 3.97
+  [PASS] the macro law is exact as N -> oo: its error is a fluctuation ~ 1/N (fourfold N cuts it by 3.97)
   without noise (p = 0) the micro state predicts exactly forever -- but only from all
   2N = 2000 bits of colours and markers held exactly; with any finite information or any
   ontic noise the window closes (bp12).
 
 [F5] Loschmidt: the arrow needs a special initial state
-  delta(T = 30) = 0.1160; the actual micro state run backwards returns to delta = 1.0000
-  10^4 random micro states with the same delta(T), run backwards: largest |delta| = 0.0940; 0 reach 0.5
-  Boltzmann count: states at delta(T) outnumber states at delta >= 0.5 by exp(248)
+  delta(T = 30) = -0.0800; the actual micro state run backwards returns to delta = 1.0000
+  10^4 random micro states with the same delta(T), run backwards: largest |delta| = 0.1100; 0 reach 0.5
+  Boltzmann count: states at delta(T) outnumber states at delta >= 0.5 by exp(255)
   [PASS] the actual state reverses exactly to delta_0 = 1 (reversible micro law)
   [PASS] but none of 10^4 typical states with the same macro value does (all stay near equilibrium): the bottom-up arrow needs a low-entropy start
 

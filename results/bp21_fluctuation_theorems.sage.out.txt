@@ -8,22 +8,26 @@ bp21_fluctuation_theorems.sage  (DT-Bayesian-plus: the second law as a limit)
   [PASS] dragged trap: <W> = v^2 [tau - (1 - e^{-k tau})/k] within 3 SE + dt bias, and Var W = 2kT <W> (Gaussian work, to 3%)
   stiffened trap k 1 -> 4: <e^-W> = 0.4992 +- 0.0008 (e^-dF = 0.5), <W> = 0.9337 > dF = ln 2 = 0.6931
   reverse k 4 -> 1:        <e^-W> = 2.0203 +- 0.0143 (e^+dF = 2)
-  [PASS] stiffened trap: <exp(-W)> = exp(-dF) = 1/2 (forward) and 2 (reverse) within 3 SE + 0.5%, with dF = (kT/2) ln(k1/k0)
+  exact (discretised Gaussian): <e^-W_F> = 0.49980, <e^-W_R> = 2.00226; <e^-2W_R> = infinite (min eigenvalue -0.1168)
+  Monte Carlo reverse value above is an illustration only: its estimator has infinite variance
+  [PASS] stiffened trap: <exp(-W)> = exp(-dF) = 1/2 (forward) and 2 (reverse), dF = (kT/2) ln(k1/k0): exact for the discretised process to 0.5%, and the forward Monte Carlo within 3 SE + 0.5%
+  [PASS] reverse estimator exp(-W_R) has infinite second moment (I + 2 dk C not positive definite)
   [PASS] second law on average (Jensen): <W> > dF forward and <W_R> > -dF reverse
   [PASS] Gaussian work: <exp(-bW)> = exp(-b mu + b^2 sigma^2/2) (exact integral)
   [PASS] ... = 1 (Jarzynski with dF = 0) iff sigma^2 = 2 mu/b: fluctuation and dissipation are tied
 
 [T2] Crooks: forward and reverse work distributions
-  ln[P_F(W)/P_R(-W)] fitted over 32 bins: slope 0.9885 (theory 1), crossing at W = 0.6574 (dF = 0.6931)
+  mass outside [-1, 3]: forward 0.0382, reverse 0.0019
+  ln[P_F(W)/P_R(-W)] fitted over 32 bins: slope 0.9885 (theory 1), crossing at W = 0.6949 (dF = 0.6931)
   [PASS] Crooks: ln[P_F(W)/P_R(-W)] = (W - dF)/kT: slope within 5% of 1, crossing within 0.05 of dF
 
 [T3] The second law is the high-probability limit
-  dragged trap: P(W < dF = 0) = 0.3203 +- 0.0015; Gaussian prediction Phi(-sqrt(<W>/2kT)) = 0.3199
+  dragged trap: P(W < dF = 0) = 0.3203 +- 0.0015; Gaussian prediction Phi(-sqrt(<W>/2kT)) = 0.3200
   [PASS] single trajectories 'violate' W >= dF with probability Phi(-sqrt(mu/2kT)) (simulation within 3 SE + 0.003)
   N =    1 copies: P(total W < dF) = 3.20e-01  (bound e^{-N mu/4kT}/2 = 4.48e-01)
-  N =   10 copies: P(total W < dF) = 6.95e-02  (bound e^{-N mu/4kT}/2 = 1.67e-01)
-  N =  100 copies: P(total W < dF) = 1.44e-06  (bound e^{-N mu/4kT}/2 = 8.78e-06)
-  N = 1000 copies: P(total W < dF) = 7.52e-50  (bound e^{-N mu/4kT}/2 = 1.40e-48)
+  N =   10 copies: P(total W < dF) = 6.96e-02  (bound e^{-N mu/4kT}/2 = 1.67e-01)
+  N =  100 copies: P(total W < dF) = 1.45e-06  (bound e^{-N mu/4kT}/2 = 8.88e-06)
+  N = 1000 copies: P(total W < dF) = 8.43e-50  (bound e^{-N mu/4kT}/2 = 1.57e-48)
   [PASS] Gaussian tail bound Phi(-x) <= e^{-x^2/2}/2 (checked at x = 0.5, 1, 2, 4, 8)
   [PASS] violation probability falls monotonically to < 1e-20 by N = 1000: the deterministic second law is the N -> oo limit
 
