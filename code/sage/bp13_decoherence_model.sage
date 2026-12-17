@@ -51,6 +51,14 @@
 #        after one copy, so I(S:F) = H(p) for every fragment f < N and 2 H(p) for f = N; partial copies plateau at H(p); Bayes on one
 #        environment spin gives the Luders state (bp2). Every reader agrees on the outcome;
 #        which outcome is written is not decided here.
+#   [E8] Decoherence without a record (Codex v4): with one environment spin in its maximally
+#        mixed state (H_E = 0, any beta) and H = g sigma_z (x) sigma_x, the system's coherence
+#        falls as cos(2gt) and vanishes at gt = pi/4, where Sigma = I(S:E) = ln 2; yet the
+#        environment's conditional states for the two readout values are identical at every t,
+#        so no measurement on it says anything about the readout. With the environment pure
+#        (as in E1, E7) the same coupling makes them distinguishable (trace distance |sin 2gt|).
+#        A record of the readout needs distinguishable conditional environment states;
+#        decoherence and entropy production alone do not supply one.
 
 from sage.all import *
 import numpy as np
@@ -385,5 +393,44 @@ ok("partial copies: the classical plateau I(S:F) = H(p) within 5 percent for 3 <
 ok("Bayes on ONE environment spin gives the Luders states |0><0|, |1><1| with Born weights (bp2)",
    abs(p0 - 0.65) < 1e-12 and abs(p1 - 0.35) < 1e-12
    and np.allclose(post0, np.diag([1, 0])) and np.allclose(post1, np.diag([0, 1])))
+
+# ---------------------------------------------------------------------------
+print("\n[E8] Decoherence without a record: a mixed environment (Codex v4)")
+exec(r'''
+g8 = 1.0
+H8 = g8 * np.kron(sz, sx)
+plus = np.array([1, 1], dtype=complex) / np.sqrt(2)
+rhoS8 = np.outer(plus, plus.conj())
+E8 = []
+for t in np.linspace(0, np.pi / 4, 9):          # g t from 0 to pi/4
+    U = evolve(H8, t)
+    row = {}
+    for label, rhoE in (("mixed", I2 / 2), ("pure", np.diag([1.0 + 0j, 0.0]))):
+        rho = U @ np.kron(rhoS8, rhoE) @ U.conj().T
+        rS = ptrace(rho, [2, 2], [0]); rE = ptrace(rho, [2, 2], [1])
+        I = ent(rS) + ent(rE) - ent(rho)
+        cond = []
+        for z in (0, 1):
+            Pz = np.zeros((2, 2), dtype=complex); Pz[z, z] = 1
+            rz = U @ np.kron(Pz, rhoE) @ U.conj().T
+            cond.append(ptrace(rz, [2, 2], [1]))
+        tdist = 0.5 * float(np.sum(np.abs(np.linalg.eigvalsh(cond[0] - cond[1]))))
+        row[label] = (abs(rS[0, 1]), ent(rS), I, tdist)
+    E8.append((t, row))
+''', globals())
+print("    g t    mixed: |rho01|  S_S=Sigma  I(S:E)  T(E|0,E|1)    pure: |rho01|  T(E|0,E|1)")
+for (t, row) in E8[::2]:
+    mx, pu = row["mixed"], row["pure"]
+    print("  %5.3f        %.4f    %.4f   %.4f   %.1e          %.4f    %.4f" % (t, mx[0], mx[1], mx[2], mx[3], pu[0], pu[3]))
+mx_end, pu_end = E8[-1][1]["mixed"], E8[-1][1]["pure"]
+ok("mixed environment (H_E = 0): coherence %.1e at g t = pi/4, Sigma = S_S = I(S:E) = ln 2, yet the "
+   "conditional environment states for the two readout values are identical at every t (max trace "
+   "distance %.1e): full decoherence and entropy production with no record of the readout"
+   % (mx_end[0], max(r["mixed"][3] for (_, r) in E8)),
+   mx_end[0] < 1e-12 and abs(mx_end[1] - np.log(2)) < 1e-9 and abs(mx_end[2] - np.log(2)) < 1e-9
+   and max(r["mixed"][3] for (_, r) in E8) < 1e-12)
+ok("pure environment, same coupling: conditional states separate with trace distance |sin 2gt| (%.6f at "
+   "g t = pi/4): a record of the readout needs distinguishable conditional environment states" % pu_end[3],
+   max(abs(r["pure"][3] - abs(np.sin(2 * t))) for (t, r) in E8) < 1e-12 and abs(pu_end[3] - 1) < 1e-12)
 
 print("\nAll checks passed.")

@@ -64,8 +64,11 @@ three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and no `sorr
 review (consistency of wording; no check logic changed): a complete run of all 23 modules
 (bp1–bp21, cp27, cp28) with `JOBS=4 bash run_all.sh --lean` passed 47 of 47: 23 Sage scripts with
 356 checks, 23 Lean modules with no diagnostics, and the axiom audit, 122 theorems and definitions
-resting only on the three standard axioms, with no `sorry`. The outputs in `results/` are from that
-run, and `MANIFEST.txt` records the hash of each source file and its check count.
+resting only on the three standard axioms, with no `sorry`. After a fourth review, bp3 (the filter
+floor approached from below; innovation noise of the conditional centre) and bp13 (decoherence
+without a record) gained two checks each and were rerun (both pass), bringing the total to 360
+Sage checks. The outputs in `results/` are from these runs, and `MANIFEST.txt` records the hash of
+each source file and its check count.
 
 ## What a passing check establishes
 

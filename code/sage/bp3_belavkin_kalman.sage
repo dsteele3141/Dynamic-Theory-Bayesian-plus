@@ -27,17 +27,25 @@
 #        "Bayesian-plus": the same update rule, applied to a quasi-probability.
 #   [K2] For Gaussian states the moment equations close and equal the Kalman-Bucy filter
 #        exactly: Riccati P' = A P + P A^T + Q - P H^T H P / r, Q = diag(0, 2 kap hbar^2 + q),
-#        gain P H^T / r; the covariances are deterministic (no dW term).
+#        gain P H^T / r; the covariances are deterministic (no dW term). The conditional MEAN is
+#        not: it carries innovation noise. For a free mass at the steady covariance (eta = 1,
+#        q = 0), C = hbar/2 and the centre's innovations add position variance at rate hbar/m,
+#        independent of kap, and momentum variance at 2 kap hbar^2, growing with kap (Codex v4):
+#        the centre is a Kalman-Bucy estimate (Hamiltonian drift plus innovations), and
+#        classical trajectories need a large mass as well as strong monitoring.
 #   [K3] Independent numerical check: the density-matrix SME (Fock basis) and the Kalman filter,
 #        driven by the same noise, agree on means and covariances; a mixed initial belief
 #        purifies.
 #   [K4] The knowledge floor: d(det P)/dt = Vx (D - det P / r) for ANY quadratic H (the
 #        Hamiltonian predict step is area-preserving, tr A = 0). Exact solution
-#        det P - r D = (det P(0) - r D) exp(-Int Vx dt / r), so when Int Vx dt = oo (oscillator,
-#        free particle; not under squeezing, where a discrepancy survives) det P -> r D =
-#        hbar^2/(4 eta) + q r >= hbar^2/4 (equality for eta = 1, q = 0). Classical Bayes
-#        (hbar = 0, q = 0) allows det P -> 0; the quantum filter is bounded by r D >= hbar^2/4,
-#        enforced by back-action, and reaches it when Int Vx dt diverges.
+#        det P - r D = (det P(0) - r D) exp(-Int Vx dt / r): det P keeps the sign of
+#        det P(0) - r D, and when Int Vx dt = oo (oscillator, free particle) det P -> r D =
+#        hbar^2/(4 eta) + q r >= hbar^2/4 (equality for eta = 1, q = 0). Under squeezing the
+#        integral is finite and det P settles on either side of r D: from above (2.25 -> 0.536
+#        > 1/4) and, for a pure start with eta = 1/2, from below (1/4 -> 3/8 < r D = 1/2;
+#        Codex v4). Classical Bayes (hbar = 0, q = 0) allows det P -> 0; the quantum filter is
+#        bounded below by hbar^2/4, as every physical state is, and r D is the target it reaches
+#        when Int Vx dt diverges.
 #   [K5] Classical limit: the random-walk Riccati P' = q - P^2/r has the unique positive,
 #        stable fixed point P = sqrt(q r), gain sqrt(q/r) = Paper B's k2. Standard quantum
 #        limit: imprecision x back-action = hbar^2/(4 eta) >= hbar^2/4, and the free-mass
@@ -196,6 +204,23 @@ Amu = A * vector(SR, mu)
 gain = Pm * Hm.transpose() / sqrt(r)
 ok("mean: d mu = A mu dt + (P H^T / r)(dy - <x> dt), i.e. Kalman gain K = P H^T / r",
    all(zero(drift_mu[i] - Amu[i]) and zero(diff_mu[i] - gain[i, 0]) for i in range(2)))
+# 2026-12-17 (Codex v4 #3): the conditional centre carries innovation noise
+print("  free mass, eta = 1, q = 0: the conditional centre is driven by innovations")
+r1, D1 = 1 / (8 * kap), 2 * kap * hb ** 2
+Cs = hb / 2
+Vxs = sqrt(hb * r1 / m)
+Vps = m * Vxs * Cs / r1
+Af = matrix(SR, [[0, 1 / m], [0, 0]])
+Pf = matrix(SR, [[Vxs, Cs], [Cs, Vps]])
+Ricf = Af * Pf + Pf * Af.transpose() + matrix(SR, [[0, 0], [0, D1]]) - Pf * Hm.transpose() * Hm * Pf / r1
+ok("free mass (eta = 1, q = 0): steady covariance C = hbar/2, Vx = sqrt(hbar/(8 kap m)); the centre's "
+   "innovations add position variance at rate hbar/m (independent of kap) and momentum variance at "
+   "2 kap hbar^2 (growing with kap): strong monitoring localises the packet but drives its centre",
+   all(zero(Ricf[i, j]) for i in range(2) for j in range(2))
+   and zero(Vxs ** 2 / r1 - hb / m) and zero(Cs ** 2 / r1 - 2 * kap * hb ** 2))
+print("  => the centre is a Kalman-Bucy estimate: Hamiltonian drift plus innovations. Over a time tau")
+print("     it wanders by ~ sqrt(hbar tau / m) in position and ~ sqrt(2 kap hbar^2 tau) in momentum;")
+print("     both are negligible beside macroscopic scales only when m is large.")
 
 # ---------------------------------------------------------------------------
 print("\n[K3] Independent check: density-matrix SME (Fock basis) vs the Kalman filter")
@@ -259,7 +284,7 @@ ok("the mixed belief purifies: det P -> hbar^2/4 and purity -> 1 (eta = 1)",
    abs(detT - 0.25) < 5e-3 and purT > 0.98 and pur0 < 0.6)
 
 # ---------------------------------------------------------------------------
-print("\n[K4] The knowledge floor: det P -> r D >= hbar^2/4")
+print("\n[K4] The knowledge floor: det P >= hbar^2/4; det P -> r D when Int Vx dt diverges")
 a11, a12, a21 = var("a11 a12 a21")
 Ag = matrix(SR, [[a11, a12], [a21, -a11]])          # any quadratic H: tr A = 0
 Ricg = Ag * Pm + Pm * Ag.transpose() + Qm - Pm * Hm.transpose() * Hm * Pm / r
@@ -298,9 +323,28 @@ print("  squeezing H = -a(xp+px)/2, a = 1, initial det P = 2.25: Int Vx dt is fi
 ok("counterexample: under squeezing Int Vx dt < oo and det P stays above r D (%.4f -> %.4f > 0.25): "
    "convergence needs Int Vx dt = oo (true for the oscillator and free particle)" % (det_num, det_inf),
    abs(det_num - det_pred) < 1e-6 and det_inf > 0.5)
+# 2026-12-17 (Codex v4 #1): r D is a target, not a bound: approach from below
+exec(r'''
+def squeeze_det_path(a, r, D, V0, T, n=400):
+    f = lambda t, z: [-2*a*z[0] - z[0]**2/r, -z[0]*z[1]/r, 2*a*z[2] + D - z[1]**2/r]
+    ts = np.linspace(0, T, n)
+    s = solve_ivp(f, (0, T), [V0, 0.0, V0], method="DOP853", rtol=1e-13, atol=1e-18, t_eval=ts)
+    return s.y[0]*s.y[2] - s.y[1]**2
+''', globals())
+a_b, r_b, D_b, V0_b, T_b = 1.0, 0.25, 2.0, 0.5, 12.0     # hbar = kappa = a = 1, eta = 1/2, q = 0: r D = 1/2
+path_b = squeeze_det_path(a_b, r_b, D_b, V0_b, T_b)        # pure start P(0) = I/2, det P(0) = 1/4
+den_b = 2 * a_b * r_b + V0_b * (1 - np.exp(-2 * a_b * T_b))
+pred_b = r_b * D_b + (V0_b ** 2 - r_b * D_b) * 2 * a_b * r_b / den_b
+inf_b = r_b * D_b + (V0_b ** 2 - r_b * D_b) * 2 * a_b * r_b / (2 * a_b * r_b + V0_b)
+print("  from below: pure start det P = 0.25, eta = 1/2 (r D = 0.5), squeezing: det P(12) = %.6f, limit %.6f,"
+      " min along the path %.6f" % (path_b[-1], inf_b, path_b.min()))
+ok("from below: det P keeps the sign of det P(0) - r D and tends to %.4f = 3/8 < r D = 1/2, staying >= hbar^2/4 "
+   "(min %.4f): r D is the target when Int Vx dt diverges, hbar^2/4 the bound" % (path_b[-1], path_b.min()),
+   abs(path_b[-1] - pred_b) < 1e-6 and abs(inf_b - 0.375) < 1e-12 and path_b.max() < 0.5
+   and path_b.min() >= 0.25 - 1e-12)
 print("  => the Hamiltonian (reversible, gamma = 0) predict step never changes the belief's phase-space")
-print("     area; only noise and data do. Data shrink it; back-action refills it; when Int Vx dt")
-print("     diverges they balance at r D >= hbar^2/4, the uncertainty bound, reached dynamically.")
+print("     area; only noise and data do. Data shrink it; back-action refills it; every physical belief")
+print("     keeps det P >= hbar^2/4, and when Int Vx dt diverges det P settles at r D, reached dynamically.")
 
 # ---------------------------------------------------------------------------
 print("\n[K5] Classical limit (Paper B) and the standard quantum limit")

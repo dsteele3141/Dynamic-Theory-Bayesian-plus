@@ -18,6 +18,11 @@ bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
   [PASS] covariances are deterministic (dW coefficient of Vx, C, Vp vanishes)
   [PASS] covariance drift = Riccati A P + P A^T + Q - P H^T H P / r, Q = diag(0, 2 kap hbar^2 + q)
   [PASS] mean: d mu = A mu dt + (P H^T / r)(dy - <x> dt), i.e. Kalman gain K = P H^T / r
+  free mass, eta = 1, q = 0: the conditional centre is driven by innovations
+  [PASS] free mass (eta = 1, q = 0): steady covariance C = hbar/2, Vx = sqrt(hbar/(8 kap m)); the centre's innovations add position variance at rate hbar/m (independent of kap) and momentum variance at 2 kap hbar^2 (growing with kap): strong monitoring localises the packet but drives its centre
+  => the centre is a Kalman-Bucy estimate: Hamiltonian drift plus innovations. Over a time tau
+     it wanders by ~ sqrt(hbar tau / m) in position and ~ sqrt(2 kap hbar^2 tau) in momentum;
+     both are negligible beside macroscopic scales only when m is large.
 
 [K3] Independent check: density-matrix SME (Fock basis) vs the Kalman filter
   initial: displaced thermal state, nbar = 0.5, det P = 1.0000, purity = 0.5000
@@ -28,7 +33,7 @@ bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
   t = 3.0: det P = 0.2544 (hbar^2/4 = 0.25), purity = 0.9913
   [PASS] the mixed belief purifies: det P -> hbar^2/4 and purity -> 1 (eta = 1)
 
-[K4] The knowledge floor: det P -> r D >= hbar^2/4
+[K4] The knowledge floor: det P >= hbar^2/4; det P -> r D when Int Vx dt diverges
   [PASS] d(det P)/dt = Vx (D - det P / r) for ANY quadratic H (Hamiltonian flow has tr A = 0)
   [PASS] fixed point det P = r D = hbar^2/(4 eta) + q r
   [PASS] so det P* >= hbar^2/4 (eta <= 1, q >= 0): equality iff eta = 1 and q = 0 (a pure state)
@@ -36,9 +41,11 @@ bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
   [PASS] exact solution: det P - r D = (det P(0) - r D) exp(-Int_0^t Vx ds / r) (d/dt of it = Vx (D - det P / r))
   squeezing H = -a(xp+px)/2, a = 1, initial det P = 2.25: Int Vx dt is finite, det P(2) = 0.5403, limit 0.5357, not r D = 0.25
   [PASS] counterexample: under squeezing Int Vx dt < oo and det P stays above r D (0.5403 -> 0.5357 > 0.25): convergence needs Int Vx dt = oo (true for the oscillator and free particle)
+  from below: pure start det P = 0.25, eta = 1/2 (r D = 0.5), squeezing: det P(12) = 0.375000, limit 0.375000, min along the path 0.250000
+  [PASS] from below: det P keeps the sign of det P(0) - r D and tends to 0.3750 = 3/8 < r D = 1/2, staying >= hbar^2/4 (min 0.2500): r D is the target when Int Vx dt diverges, hbar^2/4 the bound
   => the Hamiltonian (reversible, gamma = 0) predict step never changes the belief's phase-space
-     area; only noise and data do. Data shrink it; back-action refills it; when Int Vx dt
-     diverges they balance at r D >= hbar^2/4, the uncertainty bound, reached dynamically.
+     area; only noise and data do. Data shrink it; back-action refills it; every physical belief
+     keeps det P >= hbar^2/4, and when Int Vx dt diverges det P settles at r D, reached dynamically.
 
 [K5] Classical limit (Paper B) and the standard quantum limit
   [PASS] random walk: P' = q - P^2/r has exactly one positive fixed point, P* = sqrt(q r)
