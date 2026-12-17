@@ -68,7 +68,8 @@ resting only on the three standard axioms, with no `sorry`. After the fourth and
 bp3 (the filter floor approached from below; innovation noise of the conditional centre and its
 integrated deviation) and bp13 (decoherence without a record; shared and lasting records) gained
 four checks each and were rerun (both pass); after a sixth, bp13 gained one more (recoherence for
-resonant couplings), bringing the total to 365 Sage checks. The outputs in `results/` are from these runs, and `MANIFEST.txt` records the hash of
+resonant couplings); after a seventh, bp17 gained one (the urn's parity bit; the lazy urn),
+bringing the total to 366 Sage checks. The outputs in `results/` are from these runs, and `MANIFEST.txt` records the hash of
 each source file and its check count.
 
 ## What a passing check establishes

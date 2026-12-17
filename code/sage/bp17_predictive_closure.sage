@@ -23,8 +23,11 @@
 # Results:
 #   [F1] Exact closure (Ehrenfest urn, N = 10, 1024 micro states, exact over QQ): the count n is
 #        lumpable (Kemeny-Snell); P(n_tau | micro_0) depends only on n_0 for tau = 1..6, so the
-#        micro detail carries exactly zero extra information; the macro chain has its own second
-#        law (KL to the binomial falls monotonically).
+#        micro detail carries exactly zero extra information. The macro chain has its own second
+#        law: KL to the binomial never rises. The urn moves one ball per step, so the count's
+#        parity alternates and, from n = 10, KL tends to ln 2, not 0 (one bit of parity is kept
+#        forever; Codex v7). A lazy urn (each step: stay with probability 1/2) is aperiodic; its
+#        micro chain is lumpable too and its KL tends to 0.
 #   [F2] Closure is a property, not automatic: with unequal ball rates the same coarse-graining
 #        fails Kemeny-Snell and micro detail carries information (> 0) about the macro future.
 #   [F3] Kac ring (deterministic, reversible, recurrent): the macro law delta(t) = (1 - 2 mu)^t
@@ -125,13 +128,29 @@ F1_kl = []
 for t in range(40):
     q = p[p > 0]; b = binom[p > 0]
     F1_kl.append(float(np.sum(q * np.log(q / b))))
-    p = 0.5 * (p + p @ M)                     # lazy chain (aperiodic)
+    p = p @ M                                 # the urn itself: one ball per step (periodic)
+p = np.zeros(Nn + 1); p[Nn] = 1.0
+F1_kl_lazy = []
+for t in range(40):
+    q = p[p > 0]; b = binom[p > 0]
+    F1_kl_lazy.append(float(np.sum(q * np.log(q / b))))
+    p = 0.5 * (p + p @ M)                     # lazy urn: stay with probability 1/2 (aperiodic)
 ''', globals())
-print("  macro KL(p_n(t) || binomial) at t = 0, 5, 10, 20, 39: %s"
-      % " ".join("%.4f" % F1_kl[i] for i in (0, 5, 10, 20, 39)))
-ok("the closed macro chain has its own second law: KL to the equilibrium binomial falls "
-   "monotonically (%.3f -> %.1e)" % (F1_kl[0], F1_kl[-1]),
-   all(F1_kl[i + 1] < F1_kl[i] for i in range(len(F1_kl) - 1)) and F1_kl[-1] < 1e-2)
+print("  urn (one ball per step): KL(p_n(t) || binomial) at t = 0, 5, 10, 20, 39: %s;  ln 2 = %.8f"
+      % (" ".join("%.8f" % F1_kl[i] for i in (0, 5, 10, 20, 39)), float(log(2))))
+ok("the closed macro chain has its own second law: KL to the equilibrium binomial never rises "
+   "(%.3f -> %.8f); the count's parity alternates, so from n = 10 KL tends to ln 2, not 0 (excess %.1e "
+   "at t = 39): one bit of parity is kept" % (F1_kl[0], F1_kl[-1], F1_kl[-1] - float(log(2))),
+   all(F1_kl[i + 1] <= F1_kl[i] + 1e-12 for i in range(len(F1_kl) - 1))
+   and F1_kl[-1] >= float(log(2)) - 1e-12 and F1_kl[-1] - float(log(2)) < 1e-2)
+T1L = (identity_matrix(QQ, S1) + T1) / 2
+print("  lazy urn: KL at t = 0, 5, 10, 20, 39: %s"
+      % " ".join("%.4f" % F1_kl_lazy[i] for i in (0, 5, 10, 20, 39)))
+ok("lazy urn (stay with probability 1/2 at the micro level): still exactly lumpable (Kemeny-Snell over QQ), "
+   "aperiodic, and its macro KL never rises and tends to 0 (%.1e at t = 39)" % F1_kl_lazy[-1],
+   lumpable(T1L, N1)
+   and all(F1_kl_lazy[i + 1] <= F1_kl_lazy[i] + 1e-12 for i in range(len(F1_kl_lazy) - 1))
+   and F1_kl_lazy[-1] < 1e-2)
 
 # ---------------------------------------------------------------------------
 print("\n[F2] Closure is not automatic: unequal rates break it")

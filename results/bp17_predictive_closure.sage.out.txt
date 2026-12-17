@@ -5,8 +5,10 @@ bp17_predictive_closure.sage  (DT-Bayesian-plus: Interp 27 made precise)
 [F1] Exact closure: the Ehrenfest urn
   [PASS] Kemeny-Snell: every micro state with the same count n has the same transition probabilities into each count (exact over QQ, 1024 states)
   [PASS] P(n_tau | micro_0) depends only on n_0 for tau = 1..6 (exact): the micro detail carries exactly zero extra information about the macro future
-  macro KL(p_n(t) || binomial) at t = 0, 5, 10, 20, 39: 6.9315 1.8937 0.6275 0.0743 0.0013
-  [PASS] the closed macro chain has its own second law: KL to the equilibrium binomial falls monotonically (6.931 -> 1.3e-03)
+  urn (one ball per step): KL(p_n(t) || binomial) at t = 0, 5, 10, 20, 39: 6.93147181 1.28614860 0.75165072 0.69381202 0.69314732;  ln 2 = 0.69314718
+  [PASS] the closed macro chain has its own second law: KL to the equilibrium binomial never rises (6.931 -> 0.69314732); the count's parity alternates, so from n = 10 KL tends to ln 2, not 0 (excess 1.4e-07 at t = 39): one bit of parity is kept
+  lazy urn: KL at t = 0, 5, 10, 20, 39: 6.9315 1.8937 0.6275 0.0743 0.0013
+  [PASS] lazy urn (stay with probability 1/2 at the micro level): still exactly lumpable (Kemeny-Snell over QQ), aperiodic, and its macro KL never rises and tends to 0 (1.3e-03 at t = 39)
 
 [F2] Closure is not automatic: unequal rates break it
   [PASS] with ball rates (1,1,1,1,3,3,3,3) the count n is NOT lumpable (Kemeny-Snell fails)
