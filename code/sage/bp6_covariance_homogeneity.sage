@@ -14,11 +14,14 @@
 # Inputs:
 #   context        - the above.
 #   identification - (iii); P = 0 <=> reversible; Paper A's kT KL = excess free energy.
-#   assumption     - (P1) the P = 0 mechanics has kinetic energy and a generic (or freely applied)
-#                    potential; (P2) every measurement is a position (pointer) reading after a
-#                    reversible evolution; (P3) the state metric is the maximal Fisher distance
-#                    over measurements (the operational meaning of DT's stability metric for
-#                    states).
+#   identification - (P1) the P = 0 mechanics has kinetic energy and a generic (or freely applied)
+#                    potential (DT's route-3 mechanics);
+#                    (P3) the state metric is the maximal Fisher distance over measurements (the
+#                    operational reading of DT's stability metric for states).
+#   derived later  - (P2) every measurement is a position (pointer) reading after a reversible
+#                    evolution: premise here, derived in bp15-bp16 for potential and dipole
+#                    couplings (up to multipole corrections).
+#   (Classes as in SM Table S2; revised 2026-12-17 after Codex review v1, comments only.)
 #
 # Results:
 #   [H1] HOMOGENEITY from mechanics: potentials (diagonal phases = (iii)) + kinetic hopping

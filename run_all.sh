@@ -4,7 +4,8 @@
 #   bash run_all.sh --lean     also compile the Lean modules and run the axiom audit
 #                              (needs `lake build` done first)
 #   JOBS=4 bash run_all.sh     run the Sage scripts in parallel
-# A Sage script passes when it exits 0 and prints "All checks passed." A summary is printed at the end.
+# A Sage script passes when it exits 0 and prints "All checks passed." A summary is printed at the end;
+# the run fails (exit 1) if any check fails or if sage is not found.
 set -u
 cd "$(dirname "$0")"
 JOBS="${JOBS:-1}"
@@ -21,7 +22,12 @@ if command -v sage >/dev/null; then
     rm -f "results/$n.status"
   done
 else
-  echo "sage not found: Sage scripts skipped (their last outputs are in results/)"
+  echo "sage not found: Sage scripts NOT run (their last outputs are in results/); run INCOMPLETE"
+  fail=$((fail+1)); failed+=("sage-not-found")
+fi
+nsage=$(ls code/sage/*.sage | wc -l)
+if command -v sage >/dev/null && [ "$pass" -ne "$nsage" ]; then
+  echo "expected $nsage Sage passes, got $pass: run INCOMPLETE"
 fi
 
 if [ "${1:-}" = "--lean" ]; then

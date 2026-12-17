@@ -35,7 +35,7 @@ code/sage/bp2_luders_record.sage                   16  passed    4df5321439bdbba
 code/sage/bp3_belavkin_kalman.sage                 27  passed    8a5ea9ce4c2c4ca9a2295300a7bda4655d82d64030033a4ecb7c2fe956124f68
 code/sage/bp5_fisher_fubini_study.sage             21  passed    4423e9057c8b8c20108b1a52a74bbc5662e8106b3db50d19ed3b34cbc13eda8c
 code/sage/bp5b_fubini_study_n.sage                 17  passed    1ee44e4c3662b0b5781ab82b217a8e2fdf2dc2a6e071c4c0fc97267d6763f409
-code/sage/bp6_covariance_homogeneity.sage          21  passed    7aa68de614fc610fb736929d67ab9f269393d3df681bd4febe90b36891f3d7ca
+code/sage/bp6_covariance_homogeneity.sage          21  passed    710e83175294ae78c646c32131fa02524f0d0dd81626aa434051f6edb23a9eec
 code/sage/bp7_hamilton_killing.sage                12  passed    cc5b8efe46ac39d7e5579566e201c5a2aa435102459fd7bf1a0c6e1176ea22a4
 code/sage/bp8_falling_leaf.sage                    16  passed    4d9a1201e912a2ac2b739c7ea5b2e87bd2c9d715b79c5876f8547a3901c8dc0d
 code/sage/bp9_most_probable_path.sage              14  passed    fbe92c0c1d49e1c76a0be64f77b39c35aa017d097cd8878c2542359258972b1e
