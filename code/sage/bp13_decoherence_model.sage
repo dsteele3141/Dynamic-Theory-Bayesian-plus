@@ -44,9 +44,13 @@
 #   [E5] Caldeira-Leggett: the same D = 2 m gamma kT that gives equipartition <p^2> = m kT
 #        (FDT, Einstein relation) decays rho(x, x') at rate D (x - x')^2 / hbar^2; decoherence
 #        outruns relaxation by (dx / lambda_th)^2 (print: 1e40 for a gram at 1 cm).
-#   [E6] Irreversibility is a large-N limit: with N bath spins the long-time average of |r|^2 is
-#        2^-N (slope -ln 2):
-#        recoherence is exponentially rare, like bp9's window and the fluctuation theorem.
+#   [E6] Irreversibility is a large-N limit for NON-RESONANT couplings (no nontrivial
+#        sum_k eps_k g_k = 0 with eps_k in {-1, 0, 1}; randomly drawn couplings qualify with
+#        probability 1): the long-time average of |r|^2 is 2^-N (slope -ln 2), so recoherence is
+#        exponentially rare, like bp9's window and the fluctuation theorem. Equal couplings
+#        (E7, E9b) are resonant: r = cos(2gt)^N recoheres periodically, and the period average
+#        of |r|^2 is binomial(2N, N)/4^N ~ 1/sqrt(pi N) (231/1024 = 0.2256 for N = 6), a power
+#        law (Codex v6).
 #   [E7] Redundant records (quantum Darwinism): perfect copies already give orthogonal branches
 #        after one copy, so I(S:F) = H(p) for every fragment f < N and 2 H(p) for f = N; partial copies plateau at H(p); Bayes on one
 #        environment spin gives the Luders state (bp2). Every reader agrees on the outcome;
@@ -342,7 +346,7 @@ for (lbl, mm, dx, T) in (("1 g at 1 cm, 300 K", 1e-3, 1e-2, 300.0),
           % (lbl, lam, (dx / lam) ** 2))
 
 # ---------------------------------------------------------------------------
-print("\n[E6] Irreversibility is a large-N limit: <|r|^2>_t = 2^-N")
+print("\n[E6] Irreversibility is a large-N limit: <|r|^2>_t = 2^-N for non-resonant couplings")
 exec(r'''
 E6 = []
 ts = rng.uniform(0, 1e6, 400000)
@@ -360,8 +364,21 @@ for (N, avg, frac) in E6:
     print("  N = %2d   <|r|^2> = %.3e   2^-N = %.3e   time with |r| > 1/2: %.2e" % (N, avg, 2.0 ** -N, frac))
 ok("long-time average of |r|^2 = 2^-N within 10 percent for N = 1..10 (max rel dev %.3f)" % E6_rel,
    E6_rel < 0.10)
-ok("log-slope %.4f = -ln 2 within 2 percent: recoherence exponentially rare in N (bp9 window)" % slope,
+ok("log-slope %.4f = -ln 2 within 2 percent: recoherence exponentially rare in N for these non-resonant "
+   "(randomly drawn) couplings (bp9 window)" % slope,
    abs(slope + float(log(2))) < 0.02 * float(log(2)))
+# 2026-12-17 (Codex v6): equal couplings are resonant and recohere as a power law
+tt6 = var("tt6")
+eq_avg = [integrate(cos(2 * tt6) ** (2 * n), tt6, 0, pi / 2) / (pi / 2) for n in range(1, 11)]
+exact_ok = all(zero(eq_avg[n - 1] - binomial(2 * n, n) / 4 ** n) for n in range(1, 11))
+for n in (1, 2, 6, 10):
+    print("  equal couplings, N = %2d: period average of |r|^2 = %s = %.4f;  1/sqrt(pi N) = %.4f;  2^-N = %.4f;"
+          "  time with |r| > 1/2: %.3f" % (n, eq_avg[n - 1], float(eq_avg[n - 1]), 1 / sqrt(float(pi) * n),
+          2.0 ** -n, float(2 / pi * arccos(2.0 ** (-1.0 / n)))))
+ok("equal (resonant) couplings: the period average of |r|^2 = cos(2gt)^(2N) is binomial(2N, N)/4^N exactly "
+   "(N = 1..10; 231/1024 at N = 6, against 2^-6 = 1/64), within 2 percent of 1/sqrt(pi N) at N = 10: a power "
+   "law, so the exponential law needs non-resonant couplings",
+   exact_ok and zero(eq_avg[5] - SR(231) / 1024) and abs(float(eq_avg[9]) * sqrt(float(pi) * 10) - 1) < 0.02)
 
 # ---------------------------------------------------------------------------
 print("\n[E7] Redundant records (quantum Darwinism)")

@@ -1,10 +1,10 @@
 # file                                           checks status    sha256
-# 47 files, 364 Sage checks
+# 47 files, 365 Sage checks
 code/lean/AxiomCheck.lean                           -  passed    224124bc4b6788676c9168504b5b00acaa29895a386ddf7138ebd559ff6f12f5
 code/lean/BP10_GravitationalChaos.lean              -  compiled  2b116cb4c77448fb09fd3ae69eaaedee292331b7cbfc7b31119d84456bd0f37c
 code/lean/BP11_EinsteinLangevin.lean                -  compiled  ebc5875f5bd68384a5f6c027bd5ed4586db9c897552940af5e17f07cea801103
 code/lean/BP12_FiniteInformation.lean               -  compiled  f504ef45b88338edb819ff0505fed263b5561b41fc30d2e6818d52f71f1938e2
-code/lean/BP13_DecoherenceModel.lean                -  compiled  7489e6fb9c87de4f5c3a858eef1210c5cb8bddffc2d3a8b2d7ba3ece7f998005
+code/lean/BP13_DecoherenceModel.lean                -  compiled  45acfa45f16712ed119bf81148f041e055f916127861f938f34c1ad9758bcb0f
 code/lean/BP14_LeastActionKalman.lean               -  compiled  c8d2b42192160dec20533176d9560ec9f6b24878b7312e4fcdff5bbbe8f86fd4
 code/lean/BP15_PointerPosition.lean                 -  compiled  42bf563a9bc4d01629b6ec3ceec5d9a209065348f80ed25e043a5de2d2fe1512
 code/lean/BP16_EMPointer.lean                       -  compiled  e59de170d59d6758e7784a8a0005fc88154445fb521708d209d772f94469784d
@@ -27,7 +27,7 @@ code/lean/CP28_LaplaceDemon.lean                    -  compiled  02cb44245fb3b72
 code/sage/bp10_gravitational_chaos.sage             9  passed    77f8036bff2e05c5704af49818fbe0d2d30c08530d097b26a06b31a0d8d12a27
 code/sage/bp11_einstein_langevin.sage              12  passed    92437a5ae6f7eac0e5e29c5f1a79dbdf9eb1832120028508cb57fc321af10122
 code/sage/bp12_finite_information.sage             10  passed    859d43e5245fb1882b3c246e4005becebb20d8a628334cdfc5d438863e1ea89a
-code/sage/bp13_decoherence_model.sage              25  passed    b80652996cc608447fd62cfdfd673afbb90239f94445f6e1bd56a3cb1f28fe16
+code/sage/bp13_decoherence_model.sage              26  passed    13fd2f0b7b6b3265e46c5d541b45109579d4755370c94546f65b0ad8d8c3bf7a
 code/sage/bp14_least_action_kalman.sage            17  passed    b216622b65dfe57a26d3b3281103786f5d36b1daf03058f7c8cc79ce8669c9cd
 code/sage/bp15_pointer_position.sage               16  passed    1f4c7756876fc2a5b29da8f404b190c9d7d636f4c2c0c49425a7f736c3581dae
 code/sage/bp16_em_pointer.sage                      7  passed    cc5d7d25cee6559a2ad29a9ac8604f214cb1ae669969de9431839e667e1b5b3d

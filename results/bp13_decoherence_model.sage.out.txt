@@ -49,7 +49,7 @@ bp13_decoherence_model.sage  (DT-Bayesian-plus: explicit decoherence)
   dust 1e-14 kg at 1 um, 300 K   lambda_th = 1.16e-17 m;  tau_R / tau_D = (dx/lambda_th)^2 = 7.4e+21
   electron at 1 nm, 300 K        lambda_th = 1.21e-09 m;  tau_R / tau_D = (dx/lambda_th)^2 = 6.8e-01
 
-[E6] Irreversibility is a large-N limit: <|r|^2>_t = 2^-N
+[E6] Irreversibility is a large-N limit: <|r|^2>_t = 2^-N for non-resonant couplings
   N =  1   <|r|^2> = 5.001e-01   2^-N = 5.000e-01   time with |r| > 1/2: 6.66e-01
   N =  2   <|r|^2> = 2.496e-01   2^-N = 2.500e-01   time with |r| > 1/2: 3.69e-01
   N =  3   <|r|^2> = 1.250e-01   2^-N = 1.250e-01   time with |r| > 1/2: 1.78e-01
@@ -61,7 +61,12 @@ bp13_decoherence_model.sage  (DT-Bayesian-plus: explicit decoherence)
   N =  9   <|r|^2> = 1.977e-03   2^-N = 1.953e-03   time with |r| > 1/2: 3.67e-04
   N = 10   <|r|^2> = 9.865e-04   2^-N = 9.766e-04   time with |r| > 1/2: 9.25e-05
   [PASS] long-time average of |r|^2 = 2^-N within 10 percent for N = 1..10 (max rel dev 0.012)
-  [PASS] log-slope -0.6923 = -ln 2 within 2 percent: recoherence exponentially rare in N (bp9 window)
+  [PASS] log-slope -0.6923 = -ln 2 within 2 percent: recoherence exponentially rare in N for these non-resonant (randomly drawn) couplings (bp9 window)
+  equal couplings, N =  1: period average of |r|^2 = 1/2 = 0.5000;  1/sqrt(pi N) = 0.5642;  2^-N = 0.5000;  time with |r| > 1/2: 0.667
+  equal couplings, N =  2: period average of |r|^2 = 3/8 = 0.3750;  1/sqrt(pi N) = 0.3989;  2^-N = 0.2500;  time with |r| > 1/2: 0.500
+  equal couplings, N =  6: period average of |r|^2 = 231/1024 = 0.2256;  1/sqrt(pi N) = 0.2303;  2^-N = 0.0156;  time with |r| > 1/2: 0.300
+  equal couplings, N = 10: period average of |r|^2 = 46189/262144 = 0.1762;  1/sqrt(pi N) = 0.1784;  2^-N = 0.0010;  time with |r| > 1/2: 0.234
+  [PASS] equal (resonant) couplings: the period average of |r|^2 = cos(2gt)^(2N) is binomial(2N, N)/4^N exactly (N = 1..10; 231/1024 at N = 6, against 2^-6 = 1/64), within 2 percent of 1/sqrt(pi N) at N = 10: a power law, so the exponential law needs non-resonant couplings
 
 [E7] Redundant records (quantum Darwinism)
   perfect copies, N = 6:  I(S:F)/H(p) = 1.0000 1.0000 1.0000 1.0000 1.0000 2.0000

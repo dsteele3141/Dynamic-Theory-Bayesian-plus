@@ -16,7 +16,7 @@
     [E5] caldeira_leggett_equipartition (−4γv + 2D = 0, D = 2mγkT ⇒ v = m kT),
          decoherence_over_relaxation (2mkT Δx²/ħ² = Δx²/λ² with λ² = ħ²/(2mkT): decoherence
          outruns relaxation by (Δx/λ_th)²).
-    [E6] recoherence_vanishes ((1/2)^N → 0 as N → ∞).
+    [E6] recoherence_vanishes ((1/2)^N → 0 as N → ∞; the 2^−N average holds for non-resonant couplings).
   Not in Lean: the density-matrix and Fock-space computations, the integrals and the
   time averages (Sage).
 -/
@@ -77,7 +77,7 @@ theorem decoherence_over_relaxation (m kT dx hb : ℝ) (hb0 : hb ≠ 0) :
     2 * m * kT * dx ^ 2 / hb ^ 2 = dx ^ 2 / (hb ^ 2 / (2 * m * kT)) := by
   field_simp
 
-/-! ## [E6] Recoherence is exponentially rare -/
+/-! ## [E6] Recoherence is exponentially rare (non-resonant couplings) -/
 
 theorem recoherence_vanishes :
     Filter.Tendsto (fun N : ℕ => (1 / 2 : ℝ) ^ N) Filter.atTop (nhds 0) :=

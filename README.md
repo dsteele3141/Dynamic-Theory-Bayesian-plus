@@ -67,7 +67,8 @@ review (consistency of wording; no check logic changed): a complete run of all 2
 resting only on the three standard axioms, with no `sorry`. After the fourth and fifth reviews,
 bp3 (the filter floor approached from below; innovation noise of the conditional centre and its
 integrated deviation) and bp13 (decoherence without a record; shared and lasting records) gained
-four checks each and were rerun (both pass), bringing the total to 364 Sage checks. The outputs in `results/` are from these runs, and `MANIFEST.txt` records the hash of
+four checks each and were rerun (both pass); after a sixth, bp13 gained one more (recoherence for
+resonant couplings), bringing the total to 365 Sage checks. The outputs in `results/` are from these runs, and `MANIFEST.txt` records the hash of
 each source file and its check count.
 
 ## What a passing check establishes
