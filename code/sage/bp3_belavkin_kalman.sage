@@ -31,8 +31,13 @@
 #        not: it carries innovation noise. For a free mass at the steady covariance (eta = 1,
 #        q = 0), C = hbar/2 and the centre's innovations add position variance at rate hbar/m,
 #        independent of kap, and momentum variance at 2 kap hbar^2, growing with kap (Codex v4):
-#        the centre is a Kalman-Bucy estimate (Hamiltonian drift plus innovations), and
-#        classical trajectories need a large mass as well as strong monitoring.
+#        the centre is a Kalman-Bucy estimate (Hamiltonian drift plus innovations). With one
+#        innovation W driving both components (a = sqrt(hbar/m), b = hbar sqrt(2 kap)), the
+#        centre's deviation from its free path after a time tau has variance
+#        a^2 tau + a b tau^2/m + b^2 tau^3/(3 m^2) (Ito isometry; checked symbolically and by
+#        Monte Carlo; Codex v5). At fixed kap, tau and tolerances it, the velocity deviation and
+#        the packet width all vanish as m grows; if kap grows like m^2 the centre does not settle.
+#        Classical trajectories need a large mass at fixed monitoring strength.
 #   [K3] Independent numerical check: the density-matrix SME (Fock basis) and the Kalman filter,
 #        driven by the same noise, agree on means and covariances; a mixed initial belief
 #        purifies.
@@ -218,9 +223,46 @@ ok("free mass (eta = 1, q = 0): steady covariance C = hbar/2, Vx = sqrt(hbar/(8 
    "2 kap hbar^2 (growing with kap): strong monitoring localises the packet but drives its centre",
    all(zero(Ricf[i, j]) for i in range(2) for j in range(2))
    and zero(Vxs ** 2 / r1 - hb / m) and zero(Cs ** 2 / r1 - 2 * kap * hb ** 2))
-print("  => the centre is a Kalman-Bucy estimate: Hamiltonian drift plus innovations. Over a time tau")
-print("     it wanders by ~ sqrt(hbar tau / m) in position and ~ sqrt(2 kap hbar^2 tau) in momentum;")
-print("     both are negligible beside macroscopic scales only when m is large.")
+# 2026-12-17 (Codex v5 #1): the integrated deviation, not only the local rates
+tau, s_ = var("tau s_")
+assume(tau > 0)
+a_i, b_i = sqrt(hb / m), hb * sqrt(2 * kap)
+VarX = integrate((a_i + (b_i / m) * (tau - s_)) ** 2, s_, 0, tau)   # dX = P/m dt + a dW, dP = b dW: Ito isometry
+VarV = integrate((b_i / m) ** 2, s_, 0, tau)
+VarX_formula = a_i ** 2 * tau + a_i * b_i * tau ** 2 / m + b_i ** 2 * tau ** 3 / (3 * m ** 2)
+exec(r'''
+def centre_mc(a, b, m, tau, n=200000, steps=400, seed=11):
+    rng_ = np.random.default_rng(seed)
+    dt_ = tau / steps
+    X = np.zeros(n); P = np.zeros(n)
+    for _ in range(steps):
+        dW = rng_.normal(size=n) * np.sqrt(dt_)
+        X += P / m * dt_ + a * dW
+        P += b * dW
+    return X.var(), X.var() / np.sqrt(n / 2.0)
+''', globals())
+am, bm, mm, tm = 0.7, 1.3, 2.0, 1.5
+v_mc, v_se = centre_mc(am, bm, mm, tm)
+v_th = am ** 2 * tm + am * bm * tm ** 2 / mm + bm ** 2 * tm ** 3 / (3 * mm ** 2)
+print("  centre's deviation from its free path after tau: Var = a^2 tau + a b tau^2/m + b^2 tau^3/(3 m^2)")
+print("  Monte Carlo (a = 0.7, b = 1.3, m = 2, tau = 1.5): %.5f +- %.5f, formula %.5f" % (v_mc, v_se, v_th))
+ok("the centre's position deviation after tau has variance a^2 tau + a b tau^2/m + b^2 tau^3/(3 m^2), "
+   "a = sqrt(hbar/m), b = hbar sqrt(2 kap) (Ito isometry, symbolic; Monte Carlo within 3 SE)",
+   zero(VarX - VarX_formula) and abs(v_mc - v_th) < 3 * v_se)
+lim_fixed = [limit(e, m=oo) for e in (VarX, VarV)]
+VarX_k = VarX.subs({kap: m ** 2 / 2}).subs({hb: 1, tau: 1})
+VarV_k = VarV.subs({kap: m ** 2 / 2}).subs({hb: 1, tau: 1})
+lim_k = [limit(VarX_k, m=oo), limit(VarV_k, m=oo)]
+print("  m -> oo at fixed kap: Var X -> %s, Var V -> %s;  with kap = m^2/2 (hbar = tau = 1): Var X -> %s, Var V -> %s"
+      % (lim_fixed[0], lim_fixed[1], lim_k[0], lim_k[1]))
+ok("at fixed kap and tau the centre's position and velocity deviations vanish as m -> oo (with the packet "
+   "width sqrt(Vx)); if kap grows like m^2 they tend to 1/3 and 1: classical trajectories need large m at "
+   "fixed monitoring strength",
+   all(zero(l) for l in lim_fixed) and zero(lim_k[0] - SR(1) / 3) and zero(lim_k[1] - 1)
+   and zero(limit(Vxs, m=oo)))
+print("  => the centre is a Kalman-Bucy estimate: Hamiltonian drift plus innovations, whose momentum kicks")
+print("     accumulate in position (tau^2 and tau^3 terms); at fixed monitoring strength, time and tolerance")
+print("     the centre follows the classical path as m grows.")
 
 # ---------------------------------------------------------------------------
 print("\n[K3] Independent check: density-matrix SME (Fock basis) vs the Kalman filter")

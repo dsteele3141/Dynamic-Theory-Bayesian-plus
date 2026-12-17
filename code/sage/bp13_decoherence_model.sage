@@ -59,6 +59,16 @@
 #        (as in E1, E7) the same coupling makes them distinguishable (trace distance |sin 2gt|).
 #        A record of the readout needs distinguishable conditional environment states;
 #        decoherence and entropy production alone do not supply one.
+#   [E9] Shared and lasting records (Codex v5): readability by the whole environment is not
+#        redundancy, and a record at one time need not persist. (a) Non-redundant: g_1 t = pi/4,
+#        g_j t = pi/2 (j > 1): the whole environment distinguishes the readout (I(S:E) = 2 H(p)),
+#        spin 1 alone holds all of it (2 H(p), as the state of system + spin 1 is pure), and the
+#        other five hold nothing, so observers with disjoint
+#        fragments cannot both read it. (b) Not lasting: E7's perfect copies (all g = 1) at
+#        t = pi/4, with the coupling left on to t = pi/2, are undone: the conditional
+#        environment states coincide and the system's contrast returns to 1. Observer
+#        agreement needs redundant encoding (E7 at the copying time, cp27 M4); persistence needs
+#        the copies to leave the interaction and be retained.
 
 from sage.all import *
 import numpy as np
@@ -432,5 +442,43 @@ ok("mixed environment (H_E = 0): coherence %.1e at g t = pi/4, Sigma = S_S = I(S
 ok("pure environment, same coupling: conditional states separate with trace distance |sin 2gt| (%.6f at "
    "g t = pi/4): a record of the readout needs distinguishable conditional environment states" % pu_end[3],
    max(abs(r["pure"][3] - abs(np.sin(2 * t))) for (t, r) in E8) < 1e-12 and abs(pu_end[3] - 1) < 1e-12)
+
+# ---------------------------------------------------------------------------
+print("\n[E9] Shared and lasting records (Codex v5)")
+exec(r'''
+a9, b9 = np.sqrt(0.65), np.sqrt(0.35)
+H9 = Hp([0.65, 0.35])
+N9 = 6
+dims9 = [2] + [2] * N9
+def mi_set(psi, F):
+    return ent(rdm(psi, dims9, [0])) + ent(rdm(psi, dims9, F)) - ent(rdm(psi, dims9, [0] + F))
+# (a) non-redundant: g1 t = pi/4, gj t = pi/2
+g9 = np.array([1.0] + [2.0] * (N9 - 1))
+psi_a = product_branch_state(a9, b9, g9, np.pi / 4)
+I_all = mi_set(psi_a, list(range(1, N9 + 1)))
+I_1 = mi_set(psi_a, [1])
+I_rest = mi_set(psi_a, list(range(2, N9 + 1)))
+coh_a = abs(rdm(psi_a, dims9, [0])[0, 1])
+# (b) not lasting: E7's copies at pi/4, coupling left on to pi/2
+psi_q = product_branch_state(a9, b9, np.ones(N9), np.pi / 4)
+psi_h = product_branch_state(a9, b9, np.ones(N9), np.pi / 2)
+half = 2 ** N9
+ov_q = abs(np.vdot(psi_q[:half] / a9, psi_q[half:] / b9))
+ov_h = abs(np.vdot(psi_h[:half] / a9, psi_h[half:] / b9))
+coh_q = abs(rdm(psi_q, dims9, [0])[0, 1]); coh_h = abs(rdm(psi_h, dims9, [0])[0, 1])
+I_h = mi_set(psi_h, list(range(1, N9 + 1)))
+''', globals())
+print("  (a) g1 t = pi/4, gj t = pi/2: |rho01| = %.1e; I(S:E)/H = %.4f, I(S:spin 1)/H = %.4f, I(S:spins 2-6) = %.1e"
+      % (coh_a, I_all / H9, I_1 / H9, I_rest))
+print("  (b) all g = 1: t = pi/4  |<E+|E->| = %.1e, |rho01| = %.1e;  t = pi/2  |<E+|E->| = %.6f, |rho01| = %.6f (ab = %.6f)"
+      % (ov_q, coh_q, ov_h, coh_h, a9 * b9))
+ok("readable is not redundant: the whole environment holds the readout (I = 2 H(p), contrast 0) and spin 1 "
+   "alone holds all of it (2 H(p)), but spins 2-6 hold nothing (I = %.1e): observers with disjoint fragments cannot both "
+   "read it; agreement needs redundant copies (E7, cp27 M4)" % I_rest,
+   coh_a < 1e-12 and abs(I_all - 2 * H9) < 1e-12 and abs(I_1 - 2 * H9) < 1e-12 and I_rest < 1e-12)
+ok("a record need not last: E7's perfect copies at t = pi/4 (overlap 0) are undone at t = pi/2 with the "
+   "coupling left on (overlap 1, contrast back to ab, I(S:E) = 0): persistence needs the copies to leave "
+   "the interaction and be retained",
+   ov_q < 1e-12 and abs(ov_h - 1) < 1e-12 and abs(coh_h - a9 * b9) < 1e-12 and abs(I_h) < 1e-10)
 
 print("\nAll checks passed.")

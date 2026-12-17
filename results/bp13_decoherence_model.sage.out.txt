@@ -80,4 +80,10 @@ bp13_decoherence_model.sage  (DT-Bayesian-plus: explicit decoherence)
   [PASS] mixed environment (H_E = 0): coherence 8.3e-17 at g t = pi/4, Sigma = S_S = I(S:E) = ln 2, yet the conditional environment states for the two readout values are identical at every t (max trace distance 4.5e-17): full decoherence and entropy production with no record of the readout
   [PASS] pure environment, same coupling: conditional states separate with trace distance |sin 2gt| (1.000000 at g t = pi/4): a record of the readout needs distinguishable conditional environment states
 
+[E9] Shared and lasting records (Codex v5)
+  (a) g1 t = pi/4, gj t = pi/2: |rho01| = 5.6e-17; I(S:E)/H = 2.0000, I(S:spin 1)/H = 2.0000, I(S:spins 2-6) = 4.4e-16
+  (b) all g = 1: t = pi/4  |<E+|E->| = 1.1e-16, |rho01| = 1.7e-16;  t = pi/2  |<E+|E->| = 1.000000, |rho01| = 0.476970 (ab = 0.476970)
+  [PASS] readable is not redundant: the whole environment holds the readout (I = 2 H(p), contrast 0) and spin 1 alone holds all of it (2 H(p)), but spins 2-6 hold nothing (I = 4.4e-16): observers with disjoint fragments cannot both read it; agreement needs redundant copies (E7, cp27 M4)
+  [PASS] a record need not last: E7's perfect copies at t = pi/4 (overlap 0) are undone at t = pi/2 with the coupling left on (overlap 1, contrast back to ab, I(S:E) = 0): persistence needs the copies to leave the interaction and be retained
+
 All checks passed.

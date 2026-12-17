@@ -20,9 +20,14 @@ bp3_belavkin_kalman.sage  (DT-Bayesian-plus, stage S3)
   [PASS] mean: d mu = A mu dt + (P H^T / r)(dy - <x> dt), i.e. Kalman gain K = P H^T / r
   free mass, eta = 1, q = 0: the conditional centre is driven by innovations
   [PASS] free mass (eta = 1, q = 0): steady covariance C = hbar/2, Vx = sqrt(hbar/(8 kap m)); the centre's innovations add position variance at rate hbar/m (independent of kap) and momentum variance at 2 kap hbar^2 (growing with kap): strong monitoring localises the packet but drives its centre
-  => the centre is a Kalman-Bucy estimate: Hamiltonian drift plus innovations. Over a time tau
-     it wanders by ~ sqrt(hbar tau / m) in position and ~ sqrt(2 kap hbar^2 tau) in momentum;
-     both are negligible beside macroscopic scales only when m is large.
+  centre's deviation from its free path after tau: Var = a^2 tau + a b tau^2/m + b^2 tau^3/(3 m^2)
+  Monte Carlo (a = 0.7, b = 1.3, m = 2, tau = 1.5): 2.23088 +- 0.00705, formula 2.23406
+  [PASS] the centre's position deviation after tau has variance a^2 tau + a b tau^2/m + b^2 tau^3/(3 m^2), a = sqrt(hbar/m), b = hbar sqrt(2 kap) (Ito isometry, symbolic; Monte Carlo within 3 SE)
+  m -> oo at fixed kap: Var X -> 0, Var V -> 0;  with kap = m^2/2 (hbar = tau = 1): Var X -> 1/3, Var V -> 1
+  [PASS] at fixed kap and tau the centre's position and velocity deviations vanish as m -> oo (with the packet width sqrt(Vx)); if kap grows like m^2 they tend to 1/3 and 1: classical trajectories need large m at fixed monitoring strength
+  => the centre is a Kalman-Bucy estimate: Hamiltonian drift plus innovations, whose momentum kicks
+     accumulate in position (tau^2 and tau^3 terms); at fixed monitoring strength, time and tolerance
+     the centre follows the classical path as m grows.
 
 [K3] Independent check: density-matrix SME (Fock basis) vs the Kalman filter
   initial: displaced thermal state, nbar = 0.5, det P = 1.0000, purity = 0.5000
