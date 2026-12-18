@@ -10,6 +10,12 @@ files here.
 **Status: pre-publication.** The code is public for review. The release cited by the published paper
 will be tagged at publication, and the dependency pin below will be fixed then.
 
+**Web pages** (`webpages/`, served at
+<https://dsteele3141.github.io/Dynamic-Theory-Bayesian-plus/webpages/>): the paper and the
+Supplementary Materials as web pages, every tagged step linked to its code here; a code map; and an
+Explainer that ties each step of the paper to the Supplementary Materials and the code, at three
+reading levels. Technical terms link to Wikipedia or to a short note. Generated; text CC BY 4.0.
+
 ## Contents
 
 | folder | contents |
