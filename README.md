@@ -7,8 +7,10 @@ repository, and selected algebraic cores to Lean 4 theorems. The Supplementary M
 (table "Modules, checks and Lean theorems") maps each result, by tag such as `[bp3 K4]`, to the
 files here.
 
-**Status: pre-publication.** The code is public for review. The release cited by the published paper
-will be tagged at publication, and the dependency pin below will be fixed then.
+**Status.** Tag `v1` is the version cited by the paper. The code in it is the same as at the reviewed
+commit `cfc3a53`; the later commits add the web pages and the DOI. `webpages/checks/three_body_quad.cpp`
+repeats the three-body calculation of the Supplementary Materials in quadruple precision. It was
+written for the web pages and is not one of the listed checks.
 
 **Web pages** (`webpages/`, served at
 <https://dsteele3141.github.io/Dynamic-Theory-Bayesian-plus/webpages/>): the paper and the
