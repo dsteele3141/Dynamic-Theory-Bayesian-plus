@@ -1,7 +1,7 @@
 # Dynamic-Theory-Bayesian-plus
 
 Code for the paper **"A probabilistic world and its Bayesian observers: determinism as a limit in
-Dynamic Theory"** (D. Steele, 2026; preprint on Preprints.org, DOI to follow). Each result in the
+Dynamic Theory"** (D. Steele, Preprints.org (2026), https://doi.org/10.20944/preprints202612.2466.v1). Each result in the
 paper and its Supplementary Materials is tied to model checks in a SageMath script in this
 repository, and selected algebraic cores to Lean 4 theorems. The Supplementary Materials' code index
 (table "Modules, checks and Lean theorems") maps each result, by tag such as `[bp3 K4]`, to the
